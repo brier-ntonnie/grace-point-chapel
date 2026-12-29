@@ -1,0 +1,104 @@
+{
+ "settings": {
+  "givingUrl": ""
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "src": "/img/worship-black-1920.webp",
+   "alt": "Worshippers lifting their hands",
+   "status": "live"
+  },
+  {
+   "id": "s2",
+   "src": "/img/women-laugh-1920.webp",
+   "alt": "Friends laughing together",
+   "status": "live"
+  },
+  {
+   "id": "s3",
+   "src": "/img/hands-crowd-1920.webp",
+   "alt": "A congregation lifting hands in worship",
+   "status": "live"
+  },
+  {
+   "id": "s4",
+   "src": "/img/bible-hands-1920.webp",
+   "alt": "An open Bible and folded hands",
+   "status": "live"
+  },
+  {
+   "id": "s5",
+   "src": "/img/hero-1920.webp",
+   "alt": "Hands raised in praise",
+   "status": "live"
+  },
+  {
+   "id": "s6",
+   "src": "/img/family-1920.webp",
+   "alt": "A family together",
+   "status": "live"
+  }
+ ],
+ "photos": [
+  {
+   "id": "p1",
+   "src": "/img/worship-black-1280.webp",
+   "caption": "Sunday worship",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p2",
+   "src": "/img/bible-hands-1280.webp",
+   "caption": "Around the Word",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p3",
+   "src": "/img/women-laugh-1280.webp",
+   "caption": "Fellowship",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p4",
+   "src": "/img/family-1280.webp",
+   "caption": "Church family",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p5",
+   "src": "/img/friends-1280.webp",
+   "caption": "Friendship",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p6",
+   "src": "/img/hands-crowd-1280.webp",
+   "caption": "Praise",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p7",
+   "src": "/img/bible-1280.webp",
+   "caption": "The Word of God",
+   "home": true,
+   "status": "live"
+  },
+  {
+   "id": "p8",
+   "src": "/img/morning-1280.webp",
+   "caption": "Morning devotion",
+   "home": true,
+   "status": "live"
+  }
+ ],
+ "events": [],
+ "videos": [],
+ "texts": {}
+}
