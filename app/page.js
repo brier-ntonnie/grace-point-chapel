@@ -3,6 +3,7 @@ import Hero from '@/components/Hero';
 import { ServiceStrip, Events, Videos, Photos } from '@/components/Live';
 import { T, P, Pic } from '@/components/Edit';
 import { Info, MapsBtn, MapFrame, PastorName } from '@/components/Info';
+import { Clips } from '@/components/Clips';
 import { Ico } from '@/components/Icons';
 
 const Head = ({ k, t, btn, href, dark }) => (
@@ -50,7 +51,8 @@ export default function Home() {
 
       <section className="sec ink2"><div className="wrap">
         <Head k="home.serK" t="home.serT" btn="All sermons" href="/gallery/" dark />
-        <Videos limit={4} dark />
+        <Clips limit={4} dark />
+        <div style={{ marginTop: 'clamp(30px,5vw,56px)' }}><Videos limit={4} dark hideEmpty /></div>
       </div></section>
 
       <section className="sec"><div className="wrap">

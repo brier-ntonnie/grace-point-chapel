@@ -3,9 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { admin, endOf, TRASH_DAYS, ytId } from '@/lib/store';
 import { BASE, asset } from '@/lib/site';
 import { GROUPS, DEF } from '@/lib/texts';
+import { NETWORKS } from '@/components/Social';
+import { Player } from '@/components/Clips';
 
 const DAY = 86400000;
-const TABS = [['texts', 'Text & pictures'], ['events', 'Events'], ['videos', 'Sermon videos'], ['photos', 'Photos'], ['slides', 'Hero pictures'], ['archive', 'Archive'], ['trash', 'Trash'], ['history', 'History & undo'], ['settings', 'Settings']];
+const TABS = [['texts', 'Text & pictures'], ['events', 'Events'], ['clips', 'Our videos'], ['videos', 'YouTube sermons'], ['photos', 'Photos'], ['slides', 'Hero pictures'], ['archive', 'Archive'], ['trash', 'Trash'], ['history', 'History & undo'], ['settings', 'Settings']];
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d, n) => { const x = new Date((d || today()) + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 
@@ -27,7 +29,7 @@ export default function Admin() {
   if (!db) return <div className="adm"><p style={{ padding: 40 }}>Loading…</p></div>;
 
   const count = (k, s = 'live') => (db[k] || []).filter((x) => x.status === s).length;
-  const all = ['events', 'photos', 'slides', 'videos'];
+  const all = ['events', 'photos', 'slides', 'videos', 'clips'];
   const n = { archive: all.reduce((a, k) => a + count(k, 'archived'), 0), trash: all.reduce((a, k) => a + count(k, 'trashed'), 0) };
 
   return (
@@ -44,6 +46,7 @@ export default function Admin() {
         {tab === 'texts' && <TextsAdmin db={db} run={run} />}
         {tab === 'history' && <History run={run} db={db} />}
         {tab === 'events' && <EventsAdmin db={db} run={run} />}
+        {tab === 'clips' && <ClipsAdmin db={db} run={run} />}
         {tab === 'videos' && <VideosAdmin db={db} run={run} feed={feed} mode={st.mode} />}
         {tab === 'photos' && <MediaAdmin kind="photos" db={db} run={run} />}
         {tab === 'slides' && <MediaAdmin kind="slides" db={db} run={run} />}
@@ -190,14 +193,14 @@ function MediaAdmin({ kind, db, run }) {
 
 /* ---------------- archive & trash ---------------- */
 function Bin({ db, run, status }) {
-  const items = ['events', 'photos', 'slides', 'videos'].flatMap((k) => (db[k] || []).filter((x) => x.status === status).map((x) => ({ k, x })));
-  const label = { events: 'Event', photos: 'Photo', slides: 'Hero picture', videos: 'Video' };
+  const items = ['events', 'photos', 'slides', 'videos', 'clips'].flatMap((k) => (db[k] || []).filter((x) => x.status === status).map((x) => ({ k, x })));
+  const label = { events: 'Event', photos: 'Photo', slides: 'Hero picture', videos: 'YouTube video', clips: 'Our video' };
   return <div className="alist">
     <div className="note">{status === 'trashed' ? `Deleted items stay here for ${TRASH_DAYS} days, then they are removed for good.` : 'Archived items are hidden from the website but kept. Restore them any time.'}</div>
     {items.length === 0 && <p className="mute">Nothing here.</p>}
     {items.map(({ k, x }) => {
       const left = x.trashedAt ? Math.max(0, Math.ceil(TRASH_DAYS - (Date.now() - x.trashedAt) / DAY)) : TRASH_DAYS;
-      return <div key={k + x.id} className="aitem"><Img src={x.image || x.src || (x.youtubeId && `https://i.ytimg.com/vi/${x.youtubeId}/mqdefault.jpg`)} />
+      return <div key={k + x.id} className="aitem"><Img src={x.poster || x.image || x.src || (x.youtubeId && `https://i.ytimg.com/vi/${x.youtubeId}/mqdefault.jpg`)} />
         <div><h4>{x.title || x.caption || x.alt || 'Item'}<span className="badge">{label[k]}</span>{status === 'trashed' && <span className="badge red">{left} days left</span>}</h4></div>
         <div className="acts"><button onClick={() => run(() => admin.setStatus(k, x.id, 'live'), 'Restored to the website.')}>Restore</button>
           {status === 'archived' ? <button className="d" onClick={() => run(() => admin.setStatus(k, x.id, 'trashed'), 'Moved to Trash.')}>Delete</button>
@@ -208,77 +211,86 @@ function Bin({ db, run, status }) {
 
 function Settings({ db, run }) {
   const [g, setG] = useState(db.settings?.givingUrl || '');
-  return <form className="aform" onSubmit={(e) => { e.preventDefault(); if (g && !/^https:\/\//.test(g)) return alert('The link must start with https://'); run(() => admin.settings({ givingUrl: g }), 'Saved.'); }}>
-    <h3>Online giving link</h3>
+  const start = db.settings?.social || {};
+  const [soc, setSoc] = useState(() => Object.fromEntries(NETWORKS.map(([k]) => [k, { on: k === 'youtube' ? start[k]?.on !== false : !!start[k]?.on, url: start[k]?.url || '' }])));
+  const save = (e) => {
+    e.preventDefault();
+    if (g && !/^https:\/\//.test(g)) return alert('The giving link must start with https://');
+    for (const [k, x] of Object.entries(soc)) if (x.on && x.url && !/^https:\/\//.test(x.url)) return alert(`The ${k} link must start with https://`);
+    run(() => admin.settings({ givingUrl: g, social: soc }), 'Saved. The icons now show at the top and bottom of every page.');
+  };
+  return <form className="aform" onSubmit={save}>
+    <h3>Social media icons</h3>
+    <p className="mute" style={{ fontSize: '.86rem', marginBottom: 14 }}>Switch an icon on and paste the page link. It appears at the top of the site, in the menu on phones and in the footer. YouTube uses the channel link from Church details if this box is empty.</p>
+    <div style={{ display: 'grid', gap: 10 }}>
+      {NETWORKS.map(([k, label, icon]) => <div key={k} style={{ display: 'grid', gridTemplateColumns: '28px 130px 1fr', gap: 12, alignItems: 'center' }}>
+        <span style={{ width: 26, height: 26, display: 'inline-flex' }}>{icon}</span>
+        <label className="check" style={{ fontSize: '.86rem', color: 'var(--text)' }}><input type="checkbox" checked={soc[k].on} onChange={(e) => setSoc({ ...soc, [k]: { ...soc[k], on: e.target.checked } })} /> {label}</label>
+        <input value={soc[k].url} placeholder={k === 'whatsapp' ? 'Leave empty to use the church WhatsApp number' : k === 'youtube' ? 'Uses the channel link if empty' : `https://… ${label} page link`} onChange={(e) => setSoc({ ...soc, [k]: { ...soc[k], url: e.target.value.trim() } })} />
+      </div>)}
+    </div>
+    <h3 style={{ marginTop: 26 }}>Online giving link</h3>
     <p className="mute" style={{ fontSize: '.86rem', marginBottom: 12 }}>When you have an online giving page (for example a Stripe Payment Link), paste it here. A “Give online” button will appear on the Give page. Leave empty to hide it.</p>
     <label>Giving link<input value={g} onChange={(e) => setG(e.target.value.trim())} placeholder="https://…" /></label>
-    <button className="btn ink" style={{ marginTop: 14 }}>Save</button>
+    <button className="btn ink" style={{ marginTop: 18 }}>Save settings</button>
   </form>;
 }
 
-/* ---------------- every word and picture ---------------- */
-function TextsAdmin({ db, run }) {
-  const [gi, setGi] = useState(0);
-  const saved = db.texts && !Array.isArray(db.texts) ? db.texts : {};
-  const [draft, setDraft] = useState({});
-  const grp = GROUPS[gi];
-  const val = (id) => (id in draft ? draft[id] : saved[id] ?? DEF[id]);
-  const dirty = Object.keys(draft).length;
-  const set = (id, v) => setDraft((d) => { const n = { ...d }; if ((saved[id] ?? DEF[id]) === v) delete n[id]; else n[id] = v; return n; });
-  const save = async () => {
-    const ch = {}; for (const [k, v] of Object.entries(draft)) ch[k] = v === DEF[k] ? null : v;
-    await run(() => admin.texts(ch, `Edited ${grp.page.replace(/ \(.*/, '')}`), 'Saved. Open the site to see it.'); setDraft({});
-  };
-  const pick = (i) => { if (dirty && !confirm('You have unsaved changes on this page. Leave without saving?')) return; setDraft({}); setGi(i); };
-  return <>
-    <div className="note">Change any wording or picture, then press <b>Save changes</b>. Put words between *stars* to make them gold italic. Made a mistake? Use <b>↶ Undo</b> at the top, or <b>History & undo</b> to go back to any earlier version.</div>
-    <div className="atabs" style={{ paddingTop: 0 }}>{GROUPS.map((g, i) => <button key={g.page} aria-selected={gi === i} onClick={() => pick(i)}>{g.page.replace(/ \(.*/, '')}</button>)}</div>
-    <div className="aform">
-      <h3>{grp.page}</h3>
-      <div style={{ display: 'grid', gap: 16 }}>
-        {grp.items.map((it) => {
-          const v = val(it.id); const changed = (saved[it.id] != null && saved[it.id] !== DEF[it.id]) || it.id in draft;
-          return <div key={it.id} style={{ display: 'grid', gap: 6 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
-              <label htmlFor={it.id} style={{ display: 'block' }}>{it.label}{changed && <span className="badge">Changed</span>}</label>
-              {changed && <button type="button" className="g" style={{ fontSize: '.76rem' }} onClick={() => set(it.id, DEF[it.id])}>Use original</button>}
-            </div>
-            {it.type === 'img' ? <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <img src={asset(v)} alt="" style={{ width: 160, height: 100, objectFit: 'cover', borderRadius: 10, background: '#ddd' }} />
-                <Upload label="Change picture" onDone={(u) => set(it.id, u)} />
-              </div>
-              : it.type === 'long' ? <textarea id={it.id} value={v} onChange={(e) => set(it.id, e.target.value)} rows={Math.min(8, Math.max(3, Math.ceil(v.length / 70)))} />
-              : <input id={it.id} value={v} onChange={(e) => set(it.id, e.target.value)} />}
-          </div>;
-        })}
-      </div>
-      <div className="row" style={{ marginTop: 20, position: 'sticky', bottom: 10 }}>
-        <button className="btn ink" disabled={!dirty} onClick={save}>Save changes{dirty ? ` (${dirty})` : ''}</button>
-        {dirty > 0 && <button className="btn ghost" onClick={() => setDraft({})}>Discard</button>}
-      </div>
-    </div>
-  </>;
+/* ---------------- our own videos ---------------- */
+function grabPoster(url) {
+  // takes a picture from 2 seconds into the video to use as its cover
+  return new Promise((res) => {
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = url; v.crossOrigin = 'anonymous';
+    v.onloadedmetadata = () => { v.currentTime = Math.min(2, (v.duration || 4) / 3); };
+    v.onseeked = () => { const c = document.createElement('canvas'); const s = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * s; c.height = v.videoHeight * s; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob((b) => res({ blob: b, duration: Math.round(v.duration), wide: v.videoWidth > v.videoHeight }), 'image/jpeg', 0.8); };
+    v.onerror = () => res(null);
+  });
 }
-
-/* ---------------- history, undo and reset ---------------- */
-function History({ run, db }) {
-  const [h, setH] = useState(null);
-  const load = () => admin.history().then(setH).catch(() => setH([]));
-  useEffect(() => { load(); }, [db]);
-  const when = (t) => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function ClipsAdmin({ db, run }) {
+  const live = (db.clips || []).filter((c) => c.status === 'live');
+  const [busy, setBusy] = useState(''); const [title, setTitle] = useState(''); const [sub, setSub] = useState(''); const [dl, setDl] = useState(true);
+  const [edit, setEdit] = useState(null); const [play, setPlay] = useState(null);
+  const add = async (file) => {
+    if (!file) return;
+    try {
+      setBusy('Reading video…');
+      const local = URL.createObjectURL(file); const p = await grabPoster(local);
+      let poster = ''; if (p?.blob) poster = await admin.upload(new File([p.blob], 'cover.jpg', { type: 'image/jpeg' }));
+      setBusy('Uploading… 0%');
+      const src = await admin.uploadVideo(file, (x) => setBusy(`Uploading… ${Math.round(x * 100)}%`));
+      await run(() => admin.save('clips', { title: title || file.name.replace(/\.\w+$/, ''), sub, src, poster, duration: p?.duration || 0, wide: !!p?.wide, download: dl, status: 'live', published: new Date().toISOString() }), 'Video added.');
+      setTitle(''); setSub('');
+    } catch (x) { alert(x.message); }
+    setBusy('');
+  };
   return <>
-    <div className="note">Every change is saved as a version. <b>Undo</b> steps back one change at a time. <b>Go back</b> puts the site exactly as it was <i>before</i> that change. Going back and resetting are saved here too, so they can be reversed.</div>
-    <div className="row" style={{ margin: '6px 0 14px' }}>
-      <button className="btn ink" onClick={() => run(() => admin.undo(), 'Last change undone.')}>↶ Undo last change</button>
-      <button className="btn ghost" style={{ borderColor: '#e7b4ad', color: '#a2342a' }} onClick={() => { if (prompt('This puts every word, picture and event back to how the site was first built. Type RESET to continue.') === 'RESET') run(() => admin.resetAll(), 'The whole site is back to its original version. (You can still undo this.)'); }}>Reset whole site to original</button>
+    <div className="note">Short videos you upload here (sermon highlights, welcome videos, announcements) play on the site with speed, volume and full-screen controls. Choose for each one whether visitors may <b>download</b> it.</div>
+    <div className="aform"><h3>Upload a video</h3>
+      <div className="fgrid">
+        <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Walking With God · highlight" /></label>
+        <label>Small line under the title<input value={sub} onChange={(e) => setSub(e.target.value)} placeholder="e.g. Sermon highlight · Genesis 5" /></label>
+        <label className="check full"><input type="checkbox" checked={dl} onChange={(e) => setDl(e.target.checked)} /> Visitors can download this video</label>
+      </div>
+      <label className="btn ink" style={{ marginTop: 14, display: 'inline-flex', width: 'auto', cursor: busy ? 'wait' : 'pointer' }}>{busy || 'Choose video (MP4)'}
+        <input type="file" accept="video/mp4,video/webm" hidden disabled={!!busy} onChange={(e) => { add(e.target.files[0]); e.target.value = ''; }} /></label>
+      <p className="mute" style={{ fontSize: '.78rem', marginTop: 10 }}>Tip: export from your editor as MP4 (H.264), 720p or 1080p. Under 100 MB loads fastest.</p>
     </div>
-    <div className="alist">
-      {!h && <p className="mute">Loading…</p>}
-      {h && h.length === 0 && <p className="mute">No changes yet.</p>}
-      {h && h.map((x, i) => <div key={x.id} className="aitem" style={{ gridTemplateColumns: '1fr auto' }}>
-        <div><h4>{x.label}{i === 0 && <span className="badge">Latest</span>}{x.undone && <span className="badge red">Undone</span>}</h4><p>{when(x.at)}</p></div>
-        <div className="acts"><button onClick={() => confirm('Go back to how the site was before this change?') && run(() => admin.restore(x.id), 'Done. The site is back to that version.')}>Go back</button></div>
-      </div>)}
-    </div>
+    {edit && <form className="aform" onSubmit={async (e) => { e.preventDefault(); await run(() => admin.save('clips', edit), 'Saved.'); setEdit(null); }}>
+      <h3>Edit video</h3><div className="fgrid">
+        <label>Title<input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></label>
+        <label>Small line<input value={edit.sub || ''} onChange={(e) => setEdit({ ...edit, sub: e.target.value })} /></label>
+        <label className="check full"><input type="checkbox" checked={!!edit.wide} onChange={(e) => setEdit({ ...edit, wide: e.target.checked })} /> Landscape video (shows wider)</label>
+        <div className="full" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}><img src={asset(edit.poster)} alt="" style={{ width: 90, height: 120, objectFit: 'cover', borderRadius: 8 }} /><Upload label="Change cover picture" onDone={(u) => setEdit({ ...edit, poster: u })} /></div>
+      </div>
+      <div className="row" style={{ marginTop: 14 }}><button className="btn ink">Save</button><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div>
+    </form>}
+    <div className="alist">{live.map((c) => <div key={c.id} className="aitem"><Img src={c.poster} />
+      <div><h4>{c.title}{c.download ? <span className="badge">Downloadable</span> : <span className="badge red">No download</span>}</h4><p>{c.sub}{c.duration ? ` · ${Math.floor(c.duration / 60)}:${String(c.duration % 60).padStart(2, '0')}` : ''}</p>
+        <label className="check" style={{ marginTop: 6 }}><input type="checkbox" checked={!!c.download} onChange={(e) => run(() => admin.save('clips', { ...c, download: e.target.checked }), e.target.checked ? 'Visitors can now download it.' : 'Download switched off.')} /> Allow download</label></div>
+      <div className="acts"><button onClick={() => setPlay(c)}>Play</button><button onClick={() => setEdit(c)}>Edit</button>
+        <button onClick={() => run(() => admin.setStatus('clips', c.id, 'archived'), 'Archived.')}>Archive</button>
+        <button className="d" onClick={() => run(() => admin.setStatus('clips', c.id, 'trashed'), `Moved to Trash for ${TRASH_DAYS} days.`)}>Delete</button></div></div>)}</div>
+    {play && <Player c={play} onClose={() => setPlay(null)} />}
   </>;
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 ini_set('display_errors', '0');
-const KINDS = ['events', 'photos', 'slides', 'videos'];
+const KINDS = ['events', 'photos', 'slides', 'videos', 'clips'];
 $CFG = require __DIR__ . '/config.php';
 define('DATA', rtrim($CFG['data_dir'], '/'));
 define('TRASH_MS', (int)$CFG['trash_days'] * 86400000);
@@ -21,7 +21,7 @@ function now_ms(): int { return (int)round(microtime(true) * 1000); }
 
 function seed(): array {
   return [
-    'settings' => ['givingUrl' => ''],
+    'settings' => ['givingUrl' => '', 'social' => ['youtube' => ['on' => true, 'url' => '']]],
     'slides' => [
       ['id' => 's1', 'src' => '/img/worship-black-1920.webp', 'alt' => 'Worshippers lifting their hands', 'status' => 'live'],
       ['id' => 's2', 'src' => '/img/women-laugh-1920.webp', 'alt' => 'Friends laughing together', 'status' => 'live'],
@@ -39,6 +39,12 @@ function seed(): array {
       ['id' => 'p6', 'src' => '/img/hands-crowd-1280.webp', 'caption' => 'Praise', 'home' => true, 'status' => 'live'],
       ['id' => 'p7', 'src' => '/img/bible-1280.webp', 'caption' => 'The Word of God', 'home' => true, 'status' => 'live'],
       ['id' => 'p8', 'src' => '/img/morning-1280.webp', 'caption' => 'Morning devotion', 'home' => true, 'status' => 'live'],
+    ],
+    'clips' => [
+      ['id' => 'c1', 'title' => 'Welcome to Grace Point Chapel', 'sub' => 'Join us every Sunday', 'src' => '/media/welcome.mp4', 'poster' => '/media/welcome.jpg', 'duration' => 67, 'wide' => false, 'download' => true, 'status' => 'live'],
+      ['id' => 'c2', 'title' => 'The Mark of Cain', 'sub' => 'Sermon highlight · Genesis 4', 'src' => '/media/mark-of-cain.mp4', 'poster' => '/media/mark-of-cain.jpg', 'duration' => 193, 'wide' => false, 'download' => true, 'status' => 'live'],
+      ['id' => 'c3', 'title' => 'The Fall of Man', 'sub' => 'Sermon highlight · Genesis 3', 'src' => '/media/fall-of-man.mp4', 'poster' => '/media/fall-of-man.jpg', 'duration' => 149, 'wide' => false, 'download' => true, 'status' => 'live'],
+      ['id' => 'c4', 'title' => 'A Christmas Message 2026', 'sub' => 'From Grace Point Chapel', 'src' => '/media/christmas-message.mp4', 'poster' => '/media/christmas-message.jpg', 'duration' => 249, 'wide' => true, 'download' => true, 'status' => 'live'],
     ],
     'events' => [], 'videos' => [], 'texts' => new stdClass(),
   ];
@@ -124,7 +130,7 @@ function public_view(array $db): array {
   $past = array_reverse(array_values(array_filter($ev, fn($e) => end_of($e) < $now && ($e['onExpire'] ?? 'past') !== 'delete')));
   $hidden = array_values(array_map(fn($v) => $v['youtubeId'], array_filter($db['videos'] ?? [], fn($v) => ($v['status'] ?? '') !== 'live')));
   return ['ok' => true, 'upcoming' => $up, 'past' => $past, 'photos' => $live($db['photos']), 'slides' => $live($db['slides']),
-    'videos' => $live($db['videos']), 'hiddenVideos' => $hidden, 'settings' => $db['settings'] ?? new stdClass(), 'texts' => (object)($db['texts'] ?? [])];
+    'videos' => $live($db['videos']), 'clips' => $live($db['clips'] ?? []), 'hiddenVideos' => $hidden, 'settings' => $db['settings'] ?? new stdClass(), 'texts' => (object)($db['texts'] ?? [])];
 }
 
 /* ---------- auth ---------- */
@@ -156,7 +162,7 @@ function clean_str($v, int $max = 2000): string { $v = trim(strip_tags((string)$
 function clean_url($v): string {
   $v = trim((string)$v);
   if ($v === '') return '';
-  if (preg_match('#^/(img|uploads)/[\w\-./]+$#', $v) && strpos($v, '..') === false) return $v;
+  if (preg_match('#^/(img|uploads|media)/[\w\-./]+$#', $v) && strpos($v, '..') === false) return $v;
   if (preg_match('#^https://[^\s"<>]+$#', $v)) return $v;
   return '';
 }

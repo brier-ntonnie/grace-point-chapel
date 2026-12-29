@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { asset } from '@/lib/site';
 import { useTexts } from './Edit';
 import { maps } from './Info';
+import { Socials } from './Social';
 import { Ico } from './Icons';
 
 export default function Footer() {
@@ -19,11 +20,7 @@ export default function Footer() {
           <img src={asset("/img/logo-160.webp")} width="64" height="64" alt="" loading="lazy" />
           <b>Grace Point Chapel</b><small>{v('site.tagline')}</small>
           <p>{v('foot.motto')}</p>
-          <div className="soc">
-            <a href={v('site.youtube')} target="_blank" rel="noopener" aria-label="YouTube"><Ico.yt /></a>
-            <a href={`https://wa.me/${v('site.whatsapp')}`} target="_blank" rel="noopener" aria-label="WhatsApp"><Ico.wa /></a>
-            <a href={`mailto:${v('site.email')}`} aria-label="Email"><Ico.mail /></a>
-          </div>
+          <div className="soc"><Socials /><a href={`mailto:${v('site.email')}`} aria-label="Email"><Ico.mail /></a></div>
         </div>
         <div><h4>Explore</h4><ul>
           <li><Link href="/about/">Our story</Link></li><li><Link href="/about/#beliefs">What we believe</Link></li>

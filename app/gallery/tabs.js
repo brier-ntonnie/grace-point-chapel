@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Videos, Photos } from '@/components/Live';
+import { Clips } from '@/components/Clips';
 import { useTexts } from '@/components/Edit';
 export default function GalleryTabs() {
   const v = useTexts();
@@ -16,7 +17,12 @@ export default function GalleryTabs() {
         </div>
         <a className="btn line" href={v('site.youtube') + '?sub_confirmation=1'} target="_blank" rel="noopener" style={{ marginBottom: 28 }}>Subscribe on YouTube</a>
       </div>
-      {t === 'videos' ? <Videos dark /> : <Photos />}
+      {t === 'videos' ? <>
+        <div className="sublab"><h3>Highlights &amp; short videos</h3></div>
+        <Clips dark />
+        <div className="sublab" style={{ marginTop: 'clamp(40px,6vw,70px)' }}><h3>Full sermons on YouTube</h3></div>
+        <Videos dark />
+      </> : <Photos />}
     </>
   );
 }

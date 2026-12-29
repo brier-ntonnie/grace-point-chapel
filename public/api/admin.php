@@ -47,6 +47,10 @@ function clean_item(string $kind, array $x): array {
   } elseif ($kind === 'photos' || $kind === 'slides') {
     $o += ['src' => clean_url($x['src'] ?? ''), 'caption' => clean_str($x['caption'] ?? '', 200), 'alt' => clean_str($x['alt'] ?? '', 200), 'home' => !empty($x['home'])];
     if ($o['src'] === '') json_out(['error' => 'Missing picture.'], 400);
+  } elseif ($kind === 'clips') {
+    $o += ['title' => clean_str($x['title'] ?? 'Video', 160), 'sub' => clean_str($x['sub'] ?? '', 160), 'src' => clean_url($x['src'] ?? ''),
+      'poster' => clean_url($x['poster'] ?? ''), 'duration' => (int)($x['duration'] ?? 0), 'wide' => !empty($x['wide']), 'download' => !empty($x['download'])];
+    if ($o['src'] === '') json_out(['error' => 'Missing video file.'], 400);
   } elseif ($kind === 'videos') {
     $id = (string)($x['youtubeId'] ?? '');
     if (!preg_match('/^[\w-]{11}$/', $id)) json_out(['error' => 'Invalid YouTube video.'], 400);
@@ -145,8 +149,25 @@ switch ($action) {
   case 'settings':
     $s = (array)($b['settings'] ?? []);
     $url = clean_url($s['givingUrl'] ?? '');
-    $db = with_db(function (&$db) use ($url) { $db['settings']['givingUrl'] = $url; }, true);
+    $soc = [];
+    foreach ((array)($s['social'] ?? []) as $k => $v) { $k = preg_replace('/[^a-z]/', '', (string)$k); if ($k) $soc[$k] = ['on' => !empty($v['on']), 'url' => clean_url($v['url'] ?? '')]; }
+    $db = with_db(function (&$db) use ($url, $soc, $s) { if (array_key_exists('givingUrl', $s)) $db['settings']['givingUrl'] = $url; if ($soc) $db['settings']['social'] = $soc; }, true);
     json_out(['db' => $db, 'csrf' => csrf()]);
+
+  case 'upload_video':
+    global $CFG;
+    $f = $_FILES['file'] ?? null;
+    if (!$f || $f['error'] !== UPLOAD_ERR_OK) json_out(['error' => 'Upload failed. The video may be bigger than the hosting allows (see upload_max_filesize in cPanel → PHP options).'], 400);
+    $max = (int)($CFG['max_video_mb'] ?? 300);
+    if ($f['size'] > $max * 1048576) json_out(['error' => "Video is too large (max $max MB)."], 400);
+    $fh = fopen($f['tmp_name'], 'rb'); $head = fread($fh, 16); fclose($fh);
+    $ext = substr($head, 4, 4) === 'ftyp' ? 'mp4' : (substr($head, 0, 4) === "\x1A\x45\xDF\xA3" ? 'webm' : null);
+    if (!$ext) json_out(['error' => 'Only MP4 or WebM videos.'], 400);
+    $dir = __DIR__ . '/../uploads'; if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $out = date('Ymd') . '-' . bin2hex(random_bytes(6)) . '.' . $ext;
+    if (!move_uploaded_file($f['tmp_name'], "$dir/$out")) json_out(['error' => 'Could not save the video.'], 500);
+    @chmod("$dir/$out", 0644);
+    json_out(['url' => '/uploads/' . $out, 'csrf' => csrf()]);
 
   case 'upload':
     global $CFG;

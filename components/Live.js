@@ -116,7 +116,7 @@ function VideoCard({ v, onOpen, active, setActive }) {
   );
 }
 
-export function Videos({ limit, dark }) {
+export function Videos({ limit, dark, hideEmpty }) {
   const v = useTexts();
   const [d, setD] = useState(null);
   const [open, setOpen] = useState(null);
@@ -140,6 +140,7 @@ export function Videos({ limit, dark }) {
 
   const list = useMemo(() => (d ? d.videos.slice(0, limit || 999) : []), [d, limit]);
   if (!d) return <div className="vgrid">{Array.from({ length: Math.min(limit || 6, 6) }).map((_, i) => <div key={i}><div className="vthumb" style={{ background: dark ? '#17140f' : '#e7dfcf' }} /></div>)}</div>;
+  if (!list.length && hideEmpty) return null;
   if (!list.length) return (
     <div>
       <div className="playlist"><iframe loading="lazy" src={`https://www.youtube-nocookie.com/embed/videoseries?list=UU${SITE.channelId.slice(2)}&rel=0`} title="Grace Point Chapel sermons on YouTube" allow="encrypted-media; picture-in-picture" allowFullScreen /></div>
