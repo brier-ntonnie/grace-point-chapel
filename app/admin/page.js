@@ -294,3 +294,70 @@ function ClipsAdmin({ db, run }) {
     {play && <Player c={play} onClose={() => setPlay(null)} />}
   </>;
 }
+
+/* ---------------- every word and picture ---------------- */
+function TextsAdmin({ db, run }) {
+  const [gi, setGi] = useState(0);
+  const saved = db.texts && !Array.isArray(db.texts) ? db.texts : {};
+  const [draft, setDraft] = useState({});
+  const grp = GROUPS[gi];
+  const val = (id) => (id in draft ? draft[id] : saved[id] ?? DEF[id]);
+  const dirty = Object.keys(draft).length;
+  const set = (id, v) => setDraft((d) => { const n = { ...d }; if ((saved[id] ?? DEF[id]) === v) delete n[id]; else n[id] = v; return n; });
+  const save = async () => {
+    const ch = {}; for (const [k, v] of Object.entries(draft)) ch[k] = v === DEF[k] ? null : v;
+    await run(() => admin.texts(ch, `Edited ${grp.page.replace(/ \(.*/, '')}`), 'Saved. Open the site to see it.'); setDraft({});
+  };
+  const pick = (i) => { if (dirty && !confirm('You have unsaved changes on this page. Leave without saving?')) return; setDraft({}); setGi(i); };
+  return <>
+    <div className="note">Change any wording or picture, then press <b>Save changes</b>. Put words between *stars* to make them gold italic. Made a mistake? Use <b>↶ Undo</b> at the top, or <b>History & undo</b> to go back to any earlier version.</div>
+    <div className="atabs" style={{ paddingTop: 0 }}>{GROUPS.map((g, i) => <button key={g.page} aria-selected={gi === i} onClick={() => pick(i)}>{g.page.replace(/ \(.*/, '')}</button>)}</div>
+    <div className="aform">
+      <h3>{grp.page}</h3>
+      <div style={{ display: 'grid', gap: 16 }}>
+        {grp.items.map((it) => {
+          const v = val(it.id); const changed = (saved[it.id] != null && saved[it.id] !== DEF[it.id]) || it.id in draft;
+          return <div key={it.id} style={{ display: 'grid', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
+              <label htmlFor={it.id} style={{ display: 'block' }}>{it.label}{changed && <span className="badge">Changed</span>}</label>
+              {changed && <button type="button" className="g" style={{ fontSize: '.76rem' }} onClick={() => set(it.id, DEF[it.id])}>Use original</button>}
+            </div>
+            {it.type === 'img' ? <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                <img src={asset(v)} alt="" style={{ width: 160, height: 100, objectFit: 'cover', borderRadius: 10, background: '#ddd' }} />
+                <Upload label="Change picture" onDone={(u) => set(it.id, u)} />
+              </div>
+              : it.type === 'long' ? <textarea id={it.id} value={v} onChange={(e) => set(it.id, e.target.value)} rows={Math.min(8, Math.max(3, Math.ceil(v.length / 70)))} />
+              : <input id={it.id} value={v} onChange={(e) => set(it.id, e.target.value)} />}
+          </div>;
+        })}
+      </div>
+      <div className="row" style={{ marginTop: 20, position: 'sticky', bottom: 10 }}>
+        <button className="btn ink" disabled={!dirty} onClick={save}>Save changes{dirty ? ` (${dirty})` : ''}</button>
+        {dirty > 0 && <button className="btn ghost" onClick={() => setDraft({})}>Discard</button>}
+      </div>
+    </div>
+  </>;
+}
+
+/* ---------------- history, undo and reset ---------------- */
+function History({ run, db }) {
+  const [h, setH] = useState(null);
+  const load = () => admin.history().then(setH).catch(() => setH([]));
+  useEffect(() => { load(); }, [db]);
+  const when = (t) => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return <>
+    <div className="note">Every change is saved as a version. <b>Undo</b> steps back one change at a time. <b>Go back</b> puts the site exactly as it was <i>before</i> that change. Going back and resetting are saved here too, so they can be reversed.</div>
+    <div className="row" style={{ margin: '6px 0 14px' }}>
+      <button className="btn ink" onClick={() => run(() => admin.undo(), 'Last change undone.')}>↶ Undo last change</button>
+      <button className="btn ghost" style={{ borderColor: '#e7b4ad', color: '#a2342a' }} onClick={() => { if (prompt('This puts every word, picture and event back to how the site was first built. Type RESET to continue.') === 'RESET') run(() => admin.resetAll(), 'The whole site is back to its original version. (You can still undo this.)'); }}>Reset whole site to original</button>
+    </div>
+    <div className="alist">
+      {!h && <p className="mute">Loading…</p>}
+      {h && h.length === 0 && <p className="mute">No changes yet.</p>}
+      {h && h.map((x, i) => <div key={x.id} className="aitem" style={{ gridTemplateColumns: '1fr auto' }}>
+        <div><h4>{x.label}{i === 0 && <span className="badge">Latest</span>}{x.undone && <span className="badge red">Undone</span>}</h4><p>{when(x.at)}</p></div>
+        <div className="acts"><button onClick={() => confirm('Go back to how the site was before this change?') && run(() => admin.restore(x.id), 'Done. The site is back to that version.')}>Go back</button></div>
+      </div>)}
+    </div>
+  </>;
+}
