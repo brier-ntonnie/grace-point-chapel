@@ -331,7 +331,7 @@ function TextsAdmin({ db, run }) {
           </div>;
         })}
       </div>
-      <div className="row" style={{ marginTop: 20, position: 'sticky', bottom: 10 }}>
+      <div className="row" style={{ marginTop: 20, position: 'sticky', bottom: 0, background: '#fff', padding: '12px 0', borderTop: '1px solid #eee5d6', zIndex: 2 }}>
         <button className="btn ink" disabled={!dirty} onClick={save}>Save changes{dirty ? ` (${dirty})` : ''}</button>
         {dirty > 0 && <button className="btn ghost" onClick={() => setDraft({})}>Discard</button>}
       </div>
