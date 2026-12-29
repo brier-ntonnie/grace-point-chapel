@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BASE } from '@/lib/site';
+import { asset } from '@/lib/site';
 import { useTexts } from './Edit';
 import { maps } from './Info';
 import { Ico } from './Icons';
@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="foot"><div className="bokeh" /><div className="wrap" style={{ position: 'relative' }}>
       <div className="fgrid4">
         <div className="fb">
-          <img src={`${BASE}/img/logo-160.webp`} width="64" height="64" alt="" loading="lazy" />
+          <img src={asset("/img/logo-160.webp")} width="64" height="64" alt="" loading="lazy" />
           <b>Grace Point Chapel</b><small>{v('site.tagline')}</small>
           <p>{v('foot.motto')}</p>
           <div className="soc">

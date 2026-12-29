@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BASE } from '@/lib/site';
+import { asset } from '@/lib/site';
 import { useTexts } from './Edit';
 
 const L = [['/', 'Home'], ['/about/', 'About'], ['/gallery/', 'Sermons & Gallery']];
@@ -26,7 +26,7 @@ export default function Header() {
       <header className="hdr"><div className="wrap">
         <nav className="nav" aria-label="Main">{L.map(a)}</nav>
         <Link href="/" className="brand" aria-label="Grace Point Chapel home">
-          <img src={`${BASE}/img/logo-160.webp`} width="54" height="54" alt="" />
+          <img src={asset("/img/logo-160.webp")} width="54" height="54" alt="" />
           <span>Grace Point Chapel<small>{v('site.tagline')}</small></span>
         </Link>
         <nav className="nav r" aria-label="More">{R.map(a)}</nav>

@@ -43,6 +43,7 @@ export default function RootLayout({ children }) {
         <main id="main">{children}</main>
         <Footer />
         <Reveal />
+        {process.env.NEXT_PUBLIC_REL && <script dangerouslySetInnerHTML={{ __html: `addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(!a||a.target)return;e.preventDefault();e.stopPropagation();var h=a.getAttribute('href').slice(1),i=h.indexOf('#'),p=i<0?h:h.slice(0,i),x=i<0?'':h.slice(i),q=p.indexOf('?'),qs='';if(q>=0){qs=p.slice(q);p=p.slice(0,q)}if(p===''||p.slice(-1)==='/')p+='index.html';location.href=new URL(p+qs+x,document.baseURI).href},true);setTimeout(function(){try{if(parent!==self&&parent.document.getElementById('stage'))return}catch(e){}if(/admin/.test(location.pathname))return;var a=document.createElement('a');a.href=new URL('devices.html',document.baseURI).href;a.textContent='See it on phone, tablet & laptop';a.style.cssText='position:fixed;left:14px;bottom:16px;z-index:70;background:#c9a24a;color:#1a140a;font:700 12px/1 system-ui,sans-serif;padding:12px 14px;border-radius:99px;box-shadow:0 8px 20px -8px #000';document.body.appendChild(a)},1200)` }} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       </body>
     </html>

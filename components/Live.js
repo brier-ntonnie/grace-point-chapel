@@ -109,7 +109,7 @@ function VideoCard({ v, onOpen, active, setActive }) {
         <span className="muted">Preview · muted</span><span className="bar" />
       </div>
       <div className="vinfo">
-        <img src={`${BASE}/img/logo-96.webp`} alt="" loading="lazy" />
+        <img src={asset("/img/logo-96.webp")} alt="" loading="lazy" />
         <div><h3>{v.title}</h3><p>Grace Point Chapel{v.published ? ' · ' + ago(v.published) : ''}</p></div>
       </div>
     </article>
