@@ -487,3 +487,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 
 main>section.band:first-child{padding-top:150px}
 .top .socials a{width:30px;height:30px}
+
+/* phones: the home page shows only the essentials */
+@media (max-width:860px){.m-hide{display:none!important}.evempty{display:none}}

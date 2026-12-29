@@ -140,17 +140,6 @@
    "wide": false,
    "download": true,
    "status": "live"
-  },
-  {
-   "id": "c4",
-   "title": "A Christmas Message 2026",
-   "sub": "From Grace Point Chapel",
-   "src": "/media/christmas-message.mp4",
-   "poster": "/media/christmas-message.jpg",
-   "duration": 249,
-   "wide": true,
-   "download": true,
-   "status": "live"
   }
  ]
 }

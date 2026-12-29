@@ -44,7 +44,6 @@ function seed(): array {
       ['id' => 'c1', 'title' => 'Welcome to Grace Point Chapel', 'sub' => 'Join us every Sunday', 'src' => '/media/welcome.mp4', 'poster' => '/media/welcome.jpg', 'duration' => 67, 'wide' => false, 'download' => true, 'status' => 'live'],
       ['id' => 'c2', 'title' => 'The Mark of Cain', 'sub' => 'Sermon highlight · Genesis 4', 'src' => '/media/mark-of-cain.mp4', 'poster' => '/media/mark-of-cain.jpg', 'duration' => 193, 'wide' => false, 'download' => true, 'status' => 'live'],
       ['id' => 'c3', 'title' => 'The Fall of Man', 'sub' => 'Sermon highlight · Genesis 3', 'src' => '/media/fall-of-man.mp4', 'poster' => '/media/fall-of-man.jpg', 'duration' => 149, 'wide' => false, 'download' => true, 'status' => 'live'],
-      ['id' => 'c4', 'title' => 'A Christmas Message 2026', 'sub' => 'From Grace Point Chapel', 'src' => '/media/christmas-message.mp4', 'poster' => '/media/christmas-message.jpg', 'duration' => 249, 'wide' => true, 'download' => true, 'status' => 'live'],
     ],
     'events' => [], 'videos' => [], 'texts' => new stdClass(),
   ];
