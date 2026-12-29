@@ -36,7 +36,7 @@ export default function Footer() {
           <p style={{ marginTop: 10 }}><a href={`tel:${v('site.phone').replace(/\s/g, '')}`}>{v('site.phone')}</a><br /><a href={`mailto:${v('site.email')}`}>{v('site.email')}</a></p>
         </div>
       </div>
-      <div className="fbot"><span>© {new Date().getFullYear()} Grace Point Chapel, London</span><span>Site by NENT Global</span></div>
+      <div className="fbot"><span>© {new Date().getFullYear()} Grace Point Chapel, London</span></div>
     </div></footer>
     </>
   );
