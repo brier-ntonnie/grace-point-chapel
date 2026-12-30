@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import PageHead from '@/components/PageHead';
-import { T, P, Pic } from '@/components/Edit';
-import { WaBtn, PastorName } from '@/components/Info';
-export const metadata = { title: 'About us', description: 'The story, beliefs and leadership of Grace Point Chapel, a Reformed congregation in Camberwell, London.' };
+import SubNav from '@/components/SubNav';
+import { ABOUT } from '@/components/Header';
+import { T, P } from '@/components/Edit';
+export const metadata = { title: 'Our story', description: 'The story of Grace Point Chapel, a Reformed congregation in Camberwell, London.' };
+
+const MORE = [['/about/vision/', 'Vision & mission', 'Why we exist and the convictions we hold to.'], ['/about/faith/', 'Statement of faith', 'What we believe, in harmony with the Apostles’ Creed.'], ['/about/doctrines/', 'Doctrines & beliefs', 'The teaching we hold to as a Reformed church.'], ['/about/leadership/', 'Leadership', 'Meet our pastor and pastoral team.']];
 
 export default function About() {
   return (
     <>
       <PageHead crumb="About" t="about.title" s="about.sub" img="img.aboutHead" />
-
+      <SubNav items={ABOUT} />
       <section className="sec" id="story"><div className="wrap split at">
         <div className="rv">
           <span className="kick">Our story</span>
@@ -20,31 +23,9 @@ export default function About() {
           {[1, 2, 3].map((n) => <div key={n}><T as="b" id={`about.t${n}d`} /><T as="h3" id={`about.t${n}t`} /><T as="p" className="mute" id={`about.t${n}p`} /></div>)}
         </div>
       </div></section>
-
-      <section className="sec dark" id="mission"><div className="bokeh" /><div className="wrap vm" style={{ position: 'relative' }}>
-        <div className="rv"><T className="kick" id="about.visK" /><T as="blockquote" className="vmq" id="about.vis" /></div>
-        <div className="rv"><T className="kick" id="about.misK" /><T as="blockquote" className="vmq" id="about.mis" /><T as="p" className="vmr" id="about.misR" /></div>
-      </div></section>
-
-      <section className="sec" id="beliefs"><div className="wrap">
-        <div className="head c rv"><T className="kick" id="about.belK" /><T as="h2" id="about.belT" /></div>
-        <ol className="values">
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-            <li key={i} className="rv"><span className="n">{String(i + 1).padStart(2, '0')}</span><div><T as="h3" id={`about.c${i}n`} /><T as="p" id={`about.c${i}p`} /><T as="cite" id={`about.c${i}r`} /></div></li>
-          ))}
-        </ol>
-        <div style={{ textAlign: 'center', marginTop: 34 }}><Link className="btn ink" href="/visit/">Questions? Get in touch</Link></div>
-      </div></section>
-
-      <section className="sec alt" id="leadership"><div className="wrap split">
-        <div className="pastor rv"><div className="frame"><Pic id="img.aboutPastor" sizes="(max-width:860px) 92vw, 540px" loading="lazy" /></div></div>
-        <div className="rv">
-          <T className="kick" id="about.leadK" />
-          <h2 style={{ margin: '12px 0 6px' }}><PastorName as="span" /></h2>
-          <T as="p" className="g serif" id="about.leadR" style={{ fontSize: '1.3rem', marginBottom: 16 }} />
-          <P className="mute" id="about.leadP" />
-          <div className="row" style={{ marginTop: 24 }}><Link className="btn ink" href="/gallery/">Watch sermons</Link><WaBtn label="Message the pastor" /></div>
-        </div>
+      <section className="sec alt tight"><div className="wrap">
+        <div className="head rv"><span className="kick">More about us</span></div>
+        <div className="more">{MORE.map(([h, t, p], i) => <Link key={h} href={h} className="rv"><span>{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{p}</p><i>→</i></Link>)}</div>
       </div></section>
     </>
   );

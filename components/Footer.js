@@ -23,8 +23,8 @@ export default function Footer() {
           <div className="soc"><Socials /><a href={`mailto:${v('site.email')}`} aria-label="Email"><Ico.mail /></a></div>
         </div>
         <div><h4>Explore</h4><ul>
-          <li><Link href="/about/">Our story</Link></li><li><Link href="/about/#beliefs">Core values</Link></li>
-          <li><Link href="/about/#leadership">Leadership</Link></li><li><Link href="/gallery/">Sermons</Link></li>
+          <li><Link href="/about/">Our story</Link></li><li><Link href="/about/faith/">Statement of faith</Link></li>
+          <li><Link href="/ministries/">Ministries</Link></li><li><Link href="/sermons/">Sermons</Link></li>
         </ul></div>
         <div><h4>Connect</h4><ul>
           <li><Link href="/events/">Events</Link></li><li><Link href="/visit/">Plan a visit</Link></li>

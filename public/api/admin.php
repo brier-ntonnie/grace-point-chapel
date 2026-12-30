@@ -51,6 +51,18 @@ function clean_item(string $kind, array $x): array {
     $o += ['title' => clean_str($x['title'] ?? 'Video', 160), 'sub' => clean_str($x['sub'] ?? '', 160), 'src' => clean_url($x['src'] ?? ''),
       'poster' => clean_url($x['poster'] ?? ''), 'duration' => (int)($x['duration'] ?? 0), 'wide' => !empty($x['wide']), 'download' => !empty($x['download'])];
     if ($o['src'] === '') json_out(['error' => 'Missing video file.'], 400);
+  } elseif ($kind === 'ministries') {
+    $o += ['name' => clean_str($x['name'] ?? '', 120), 'kind' => in_array($x['kind'] ?? '', ['ministry', 'study', 'fellowship'], true) ? $x['kind'] : 'ministry',
+      'when' => clean_str($x['when'] ?? '', 120), 'where' => clean_str($x['where'] ?? '', 160), 'leader' => clean_str($x['leader'] ?? '', 160),
+      'short' => clean_str($x['short'] ?? '', 300), 'about' => clean_str($x['about'] ?? '', 6000), 'image' => clean_url($x['image'] ?? ''),
+      'docs' => !empty($x['docs']), 'order' => (int)($x['order'] ?? 0)];
+    if ($o['name'] === '') json_out(['error' => 'A ministry needs a name.'], 400);
+    if (empty($o['id'])) $o['id'] = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($o['name'])), '-') ?: bin2hex(random_bytes(4));
+  } elseif ($kind === 'docs') {
+    $o += ['title' => clean_str($x['title'] ?? '', 200), 'folder' => preg_replace('/[^\w-]/', '', (string)($x['folder'] ?? 'sermons')) ?: 'sermons',
+      'date' => clean_date($x['date'] ?? ''), 'scripture' => clean_str($x['scripture'] ?? '', 120), 'by' => clean_str($x['by'] ?? '', 120),
+      'note' => clean_str($x['note'] ?? '', 400), 'src' => clean_url($x['src'] ?? ''), 'size' => (int)($x['size'] ?? 0), 'pages' => (int)($x['pages'] ?? 0)];
+    if ($o['title'] === '' || $o['src'] === '') json_out(['error' => 'A PDF needs a title and a file.'], 400);
   } elseif ($kind === 'videos') {
     $id = (string)($x['youtubeId'] ?? '');
     if (!preg_match('/^[\w-]{11}$/', $id)) json_out(['error' => 'Invalid YouTube video.'], 400);
@@ -63,11 +75,12 @@ function clean_item(string $kind, array $x): array {
 
 $b = body();
 $kind = $b['kind'] ?? '';
-if (in_array($action, ['save', 'status_set', 'purge'], true) && !in_array($kind, KINDS, true)) json_out(['error' => 'Unknown content type.'], 400);
+if (in_array($action, ['save', 'status_set', 'purge', 'reorder'], true) && !in_array($kind, KINDS, true)) json_out(['error' => 'Unknown content type.'], 400);
 
-$labels = ['save' => 'Saved ' . rtrim($kind, 's') . (isset($b['item']['title']) ? ': ' . clean_str($b['item']['title'], 60) : (isset($b['item']['caption']) && $b['item']['caption'] ? ': ' . clean_str($b['item']['caption'], 60) : '')),
-  'status_set' => (['live' => 'Restored', 'archived' => 'Archived', 'trashed' => 'Deleted'][$b['status'] ?? ''] ?? 'Changed') . ' ' . rtrim($kind, 's'),
-  'purge' => 'Deleted for good: ' . rtrim($kind, 's'), 'settings' => 'Changed settings', 'texts' => clean_str($b['label'] ?? 'Edited text', 80), 'reset' => 'Reset whole site to original'];
+function sing(string $k): string { return ['ministries' => 'ministry', 'docs' => 'PDF', 'clips' => 'video', 'slides' => 'hero picture'][$k] ?? rtrim($k, 's'); }
+$labels = ['save' => 'Saved ' . sing($kind) . (isset($b['item']['title']) ? ': ' . clean_str($b['item']['title'], 60) : (isset($b['item']['name']) ? ': ' . clean_str($b['item']['name'], 60) : (isset($b['item']['caption']) && $b['item']['caption'] ? ': ' . clean_str($b['item']['caption'], 60) : ''))),
+  'status_set' => (['live' => 'Restored', 'archived' => 'Archived', 'trashed' => 'Deleted'][$b['status'] ?? ''] ?? 'Changed') . ' ' . sing($kind),
+  'purge' => 'Deleted for good: ' . sing($kind), 'reorder' => 'Changed the order of ministries', 'settings' => 'Changed settings', 'texts' => clean_str($b['label'] ?? 'Edited text', 80), 'reset' => 'Reset whole site to original'];
 if (isset($labels[$action])) snapshot($labels[$action]);
 
 switch ($action) {
@@ -121,8 +134,9 @@ switch ($action) {
     $db = with_db(function (&$db) use ($kind, $it) {
       foreach ($db[$kind] as $i => $x) if (isset($it['id']) && $x['id'] === $it['id']) { $db[$kind][$i] = array_merge($x, $it); return; }
       if ($kind === 'videos') foreach ($db[$kind] as $i => $x) if ($x['youtubeId'] === $it['youtubeId']) { $db[$kind][$i] = array_merge($x, $it); return; }
+      if ($kind === 'ministries') { $ids = array_column($db[$kind], 'id'); $base = $it['id']; $n = 2; while (in_array($it['id'], $ids, true)) $it['id'] = $base . '-' . $n++; $it['order'] = count($db[$kind]); }
       $it['id'] = $it['id'] ?? bin2hex(random_bytes(6)); $it['createdAt'] = now_ms();
-      array_unshift($db[$kind], $it);
+      if ($kind === 'ministries') $db[$kind][] = $it; else array_unshift($db[$kind], $it);
     }, true);
     json_out(['db' => $db, 'csrf' => csrf()]);
 
@@ -145,6 +159,28 @@ switch ($action) {
       $db[$kind] = array_values(array_filter($db[$kind], function ($x) use ($id) { if ($x['id'] === $id) { delete_upload($x); return false; } return true; }));
     }, true);
     json_out(['db' => $db, 'csrf' => csrf()]);
+
+  case 'reorder':
+    $ids = array_map(fn($v) => preg_replace('/[^\w-]/', '', (string)$v), (array)($b['ids'] ?? []));
+    $db = with_db(function (&$db) use ($kind, $ids) {
+      foreach ($db[$kind] as $i => $x) { $p = array_search($x['id'], $ids, true); if ($p !== false) $db[$kind][$i]['order'] = $p; }
+    }, true);
+    json_out(['db' => $db, 'csrf' => csrf()]);
+
+  case 'upload_pdf':
+    global $CFG;
+    $f = $_FILES['file'] ?? null;
+    if (!$f || $f['error'] !== UPLOAD_ERR_OK) json_out(['error' => 'Upload failed. The PDF may be bigger than the hosting allows.'], 400);
+    $max = (int)($CFG['max_pdf_mb'] ?? 30);
+    if ($f['size'] > $max * 1048576) json_out(['error' => "PDF is too large (max $max MB)."], 400);
+    $fh = fopen($f['tmp_name'], 'rb'); $head = fread($fh, 5); fclose($fh);
+    if ($head !== '%PDF-') json_out(['error' => 'Only PDF files.'], 400);
+    $dir = __DIR__ . '/../uploads/pdf'; if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $nice = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(pathinfo((string)$f['name'], PATHINFO_FILENAME))), '-');
+    $out = substr($nice ?: 'document', 0, 60) . '-' . bin2hex(random_bytes(3)) . '.pdf';
+    if (!move_uploaded_file($f['tmp_name'], "$dir/$out")) json_out(['error' => 'Could not save the PDF.'], 500);
+    @chmod("$dir/$out", 0644);
+    json_out(['url' => '/uploads/pdf/' . $out, 'size' => (int)$f['size'], 'csrf' => csrf()]);
 
   case 'settings':
     $s = (array)($b['settings'] ?? []);

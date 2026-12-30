@@ -1,20 +1,20 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { admin, endOf, TRASH_DAYS, ytId } from '@/lib/store';
+import { admin, endOf, TRASH_DAYS, ytId, KINDS } from '@/lib/store';
 import { BASE, asset } from '@/lib/site';
 import { GROUPS, DEF } from '@/lib/texts';
 import { NETWORKS } from '@/components/Social';
 import { Player } from '@/components/Clips';
 
 const DAY = 86400000;
-const TABS = [['texts', 'Text & pictures'], ['events', 'Events'], ['clips', 'Our videos'], ['videos', 'YouTube sermons'], ['photos', 'Photos'], ['slides', 'Hero pictures'], ['archive', 'Archive'], ['trash', 'Trash'], ['history', 'History & undo'], ['settings', 'Settings']];
+const TABS = [['start', 'Start here'], ['texts', 'Page text & pictures'], ['ministries', 'Ministries'], ['docs', 'Sermon & study PDFs'], ['events', 'Events'], ['clips', 'Our videos'], ['videos', 'YouTube sermons'], ['photos', 'Photos'], ['slides', 'Hero pictures'], ['archive', 'Archive'], ['trash', 'Trash'], ['history', 'History & undo'], ['settings', 'Settings']];
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d, n) => { const x = new Date((d || today()) + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 
 export default function Admin() {
   const [st, setSt] = useState(null);
   const [db, setDb] = useState(null);
-  const [tab, setTab] = useState('texts');
+  const [tab, setTab] = useState('start');
   const [msg, setMsg] = useState('');
   const [feed, setFeed] = useState([]);
 
@@ -29,7 +29,7 @@ export default function Admin() {
   if (!db) return <div className="adm"><p style={{ padding: 40 }}>Loading…</p></div>;
 
   const count = (k, s = 'live') => (db[k] || []).filter((x) => x.status === s).length;
-  const all = ['events', 'photos', 'slides', 'videos', 'clips'];
+  const all = KINDS;
   const n = { archive: all.reduce((a, k) => a + count(k, 'archived'), 0), trash: all.reduce((a, k) => a + count(k, 'trashed'), 0) };
 
   return (
@@ -43,7 +43,10 @@ export default function Admin() {
         {st.mode === 'preview' && <div className="note"><b>Preview mode.</b> This copy of the site has no server, so changes are saved only in this browser. On the live site (Shujaa Host) changes are saved for everyone. <button className="g" onClick={() => { if (confirm('Reset preview data?')) { admin.resetPreview(); load(); } }}>Reset preview</button></div>}
         <div className="atabs" role="tablist">{TABS.map(([k, t]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t}{n[k] ? <span>{n[k]}</span> : null}</button>)}</div>
         {msg && <div className="note" role="status">{msg}</div>}
+        {tab === 'start' && <Start db={db} go={setTab} />}
         {tab === 'texts' && <TextsAdmin db={db} run={run} />}
+        {tab === 'ministries' && <MinistriesAdmin db={db} run={run} />}
+        {tab === 'docs' && <DocsAdmin db={db} run={run} />}
         {tab === 'history' && <History run={run} db={db} />}
         {tab === 'events' && <EventsAdmin db={db} run={run} />}
         {tab === 'clips' && <ClipsAdmin db={db} run={run} />}
@@ -193,15 +196,15 @@ function MediaAdmin({ kind, db, run }) {
 
 /* ---------------- archive & trash ---------------- */
 function Bin({ db, run, status }) {
-  const items = ['events', 'photos', 'slides', 'videos', 'clips'].flatMap((k) => (db[k] || []).filter((x) => x.status === status).map((x) => ({ k, x })));
-  const label = { events: 'Event', photos: 'Photo', slides: 'Hero picture', videos: 'YouTube video', clips: 'Our video' };
+  const items = KINDS.flatMap((k) => (db[k] || []).filter((x) => x.status === status).map((x) => ({ k, x })));
+  const label = { events: 'Event', photos: 'Photo', slides: 'Hero picture', videos: 'YouTube video', clips: 'Our video', ministries: 'Ministry', docs: 'PDF' };
   return <div className="alist">
     <div className="note">{status === 'trashed' ? `Deleted items stay here for ${TRASH_DAYS} days, then they are removed for good.` : 'Archived items are hidden from the website but kept. Restore them any time.'}</div>
     {items.length === 0 && <p className="mute">Nothing here.</p>}
     {items.map(({ k, x }) => {
       const left = x.trashedAt ? Math.max(0, Math.ceil(TRASH_DAYS - (Date.now() - x.trashedAt) / DAY)) : TRASH_DAYS;
-      return <div key={k + x.id} className="aitem"><Img src={x.poster || x.image || x.src || (x.youtubeId && `https://i.ytimg.com/vi/${x.youtubeId}/mqdefault.jpg`)} />
-        <div><h4>{x.title || x.caption || x.alt || 'Item'}<span className="badge">{label[k]}</span>{status === 'trashed' && <span className="badge red">{left} days left</span>}</h4></div>
+      return <div key={k + x.id} className="aitem"><Img src={x.poster || x.image || (x.src && !/\.pdf$|^blob:/.test(x.src) ? x.src : '') || (x.youtubeId && `https://i.ytimg.com/vi/${x.youtubeId}/mqdefault.jpg`)} />
+        <div><h4>{x.title || x.name || x.caption || x.alt || 'Item'}<span className="badge">{label[k]}</span>{status === 'trashed' && <span className="badge red">{left} days left</span>}</h4></div>
         <div className="acts"><button onClick={() => run(() => admin.setStatus(k, x.id, 'live'), 'Restored to the website.')}>Restore</button>
           {status === 'archived' ? <button className="d" onClick={() => run(() => admin.setStatus(k, x.id, 'trashed'), 'Moved to Trash.')}>Delete</button>
             : <button className="d" onClick={() => confirm('Delete this for good? This cannot be undone.') && run(() => admin.purge(k, x.id), 'Deleted for good.')}>Delete forever</button>}</div></div>;
@@ -296,24 +299,30 @@ function ClipsAdmin({ db, run }) {
 }
 
 /* ---------------- every word and picture ---------------- */
+const PAGE = { 'Home page': '/', 'About: Our story': '/about/', 'About: Vision & mission': '/about/vision/', 'About: Statement of faith': '/about/faith/', 'About: Doctrines & beliefs': '/about/doctrines/', 'About: Leadership': '/about/leadership/', 'Ministries': '/ministries/', 'Sermons page': '/sermons/', 'Gallery page': '/gallery/', 'Events page': '/events/', 'Give page': '/give/', 'Visit page': '/visit/' };
 function TextsAdmin({ db, run }) {
   const [gi, setGi] = useState(0);
+  const [q, setQ] = useState('');
   const saved = db.texts && !Array.isArray(db.texts) ? db.texts : {};
   const [draft, setDraft] = useState({});
-  const grp = GROUPS[gi];
   const val = (id) => (id in draft ? draft[id] : saved[id] ?? DEF[id]);
+  function val0(id) { return String(val(id) ?? ''); }
+  const ql = q.trim().toLowerCase();
+  const grp = ql ? { page: `Search results for “${q.trim()}”`, items: GROUPS.flatMap((g) => g.items.filter((it) => `${it.label} ${it.type === 'img' ? '' : val0(it.id)}`.toLowerCase().includes(ql)).map((it) => ({ ...it, label: `${g.page.replace(/ \(.*/, '')} · ${it.label}` }))) } : GROUPS[gi];
   const dirty = Object.keys(draft).length;
   const set = (id, v) => setDraft((d) => { const n = { ...d }; if ((saved[id] ?? DEF[id]) === v) delete n[id]; else n[id] = v; return n; });
   const save = async () => {
     const ch = {}; for (const [k, v] of Object.entries(draft)) ch[k] = v === DEF[k] ? null : v;
-    await run(() => admin.texts(ch, `Edited ${grp.page.replace(/ \(.*/, '')}`), 'Saved. Open the site to see it.'); setDraft({});
+    await run(() => admin.texts(ch, ql ? 'Edited text' : `Edited ${grp.page.replace(/ \(.*/, '')}`), 'Saved. Open the site to see it.'); setDraft({});
   };
   const pick = (i) => { if (dirty && !confirm('You have unsaved changes on this page. Leave without saving?')) return; setDraft({}); setGi(i); };
   return <>
     <div className="note">Change any wording or picture, then press <b>Save changes</b>. Put words between *stars* to make them gold italic. Made a mistake? Use <b>↶ Undo</b> at the top, or <b>History & undo</b> to go back to any earlier version.</div>
-    <div className="atabs" style={{ paddingTop: 0 }}>{GROUPS.map((g, i) => <button key={g.page} aria-selected={gi === i} onClick={() => pick(i)}>{g.page.replace(/ \(.*/, '')}</button>)}</div>
+    <input className="asearch" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search any wording, e.g. “Sunday” or “prayer”" aria-label="Search all text" />
+    {!ql && <div className="atabs" style={{ paddingTop: 0 }}>{GROUPS.map((g, i) => <button key={g.page} aria-selected={gi === i} onClick={() => pick(i)}>{g.page.replace(/ \(.*/, '')}</button>)}</div>}
     <div className="aform">
-      <h3>{grp.page}</h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}><h3>{grp.page}</h3>{!ql && PAGE[grp.page] && <a className="btn ghost sm" href={BASE + PAGE[grp.page]} target="_blank" rel="noopener">Open this page ↗</a>}</div>
+      {ql && grp.items.length === 0 && <p className="mute">Nothing found. Try another word.</p>}
       <div style={{ display: 'grid', gap: 16 }}>
         {grp.items.map((it) => {
           const v = val(it.id); const changed = (saved[it.id] != null && saved[it.id] !== DEF[it.id]) || it.id in draft;
@@ -358,6 +367,122 @@ function History({ run, db }) {
         <div><h4>{x.label}{i === 0 && <span className="badge">Latest</span>}{x.undone && <span className="badge red">Undone</span>}</h4><p>{when(x.at)}</p></div>
         <div className="acts"><button onClick={() => confirm('Go back to how the site was before this change?') && run(() => admin.restore(x.id), 'Done. The site is back to that version.')}>Go back</button></div>
       </div>)}
+    </div>
+  </>;
+}
+
+/* ---------------- start here: one screen with everything ---------------- */
+function Start({ db, go }) {
+  const c = (k) => (db[k] || []).filter((x) => x.status === 'live').length;
+  const T = [
+    ['texts', 'Change words & pictures', 'Every heading, paragraph and picture on every page, including the Statement of faith.', ''],
+    ['docs', 'Upload sermon or Bible study notes', 'Add a PDF. Visitors can read it or download it.', `${c('docs')} PDFs`],
+    ['ministries', 'Ministries & Bible studies', 'Add, rename, reorder or hide ministries. They appear in the Ministries menu.', `${c('ministries')} showing`],
+    ['events', 'Add an event', 'Choose how long it shows, then it moves to Past events or the Trash.', `${c('events')} events`],
+    ['clips', 'Upload a short video', 'Highlights and welcome videos, with download on or off.', `${c('clips')} videos`],
+    ['photos', 'Photos', 'Pictures for the gallery.', `${c('photos')} photos`],
+    ['slides', 'Home page top pictures', 'The pictures that zoom and change at the top of the home page.', `${c('slides')} pictures`],
+    ['settings', 'Social media & giving link', 'Switch icons on and paste links.', ''],
+    ['history', 'Undo a mistake', 'Go back one step, or to any earlier version of the site.', ''],
+  ];
+  return <>
+    <div className="note"><b>Welcome.</b> Pick what you want to do. Nothing is ever lost: deleted things wait in the Trash for {TRASH_DAYS} days, and <b>↶ Undo</b> (top right) takes back the last change.</div>
+    <div className="tiles">{T.map(([k, t, p, n]) => <button key={k} onClick={() => go(k)}><b>{t}</b><span>{p}</span>{n && <em>{n}</em>}</button>)}</div>
+  </>;
+}
+
+/* ---------------- ministries ---------------- */
+const KIND_L = { study: 'Bible study', fellowship: 'Fellowship', ministry: 'Ministry' };
+const newMin = () => ({ name: '', kind: 'ministry', when: '', where: '', leader: '', short: '', about: '', image: '/img/bible-1280.webp', docs: false, status: 'live' });
+function MinistriesAdmin({ db, run }) {
+  const live = (db.ministries || []).filter((m) => m.status === 'live').sort((a, b) => (a.order || 0) - (b.order || 0));
+  const [f, setF] = useState(null);
+  const move = (i, d) => { const ids = live.map((m) => m.id); const j = i + d; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; run(() => admin.reorder('ministries', ids), 'Order saved.'); };
+  const save = async (e) => { e.preventDefault(); await run(() => admin.save('ministries', f), 'Saved. It shows in the Ministries menu.'); setF(null); };
+  return <>
+    <div className="note">These appear under <b>Ministries</b> in the menu and on the Ministries page, in this order. <b>Bible study</b> and <b>Fellowship</b> are listed first. Tick “Has a notes folder” to give a page its own PDF folder (upload notes in <b>Sermon & study PDFs</b>).</div>
+    {!f && <button className="btn ink" style={{ marginTop: 6 }} onClick={() => setF(newMin())}>+ Add a ministry or Bible study</button>}
+    {f && <form className="aform" onSubmit={save}>
+      <h3>{f.id ? `Edit: ${f.name}` : 'New ministry'}</h3>
+      <div className="fgrid">
+        <label>Name *<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required placeholder="e.g. Friday Bible Study" /></label>
+        <label>Type<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value, docs: e.target.value === 'study' ? true : f.docs })}>
+          <option value="study">Bible study</option><option value="fellowship">Fellowship</option><option value="ministry">Ministry</option></select></label>
+        <label>When it meets<input value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} placeholder="e.g. Every Friday · 7:00 – 8:30 PM" /></label>
+        <label>Where<input value={f.where} onChange={(e) => setF({ ...f, where: e.target.value })} placeholder="e.g. Online on Zoom, or a member’s home" /></label>
+        <label>Led by (optional)<input value={f.leader} onChange={(e) => setF({ ...f, leader: e.target.value })} /></label>
+        <label>One-line summary (shows on the card)<input value={f.short} onChange={(e) => setF({ ...f, short: e.target.value })} maxLength={300} /></label>
+        <label className="full">About (leave a blank line between paragraphs)<textarea rows={6} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></label>
+        <label className="check full"><input type="checkbox" checked={!!f.docs} onChange={(e) => setF({ ...f, docs: e.target.checked })} /> Has a notes folder (people can download PDFs on this page)</label>
+        <div className="full" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+          <img src={asset(f.image || '/img/bible-640.webp')} alt="" style={{ width: 150, height: 94, objectFit: 'cover', borderRadius: 10 }} />
+          <Upload label="Change picture" onDone={(u) => setF({ ...f, image: u })} />
+        </div>
+      </div>
+      <div className="row" style={{ marginTop: 18 }}><button className="btn ink">Save</button><button type="button" className="btn ghost" onClick={() => setF(null)}>Cancel</button></div>
+    </form>}
+    <div className="alist">
+      {live.map((m, i) => <div key={m.id} className="aitem"><Img src={m.image} />
+        <div><h4>{m.name}<span className="badge">{KIND_L[m.kind] || 'Ministry'}</span>{m.docs && <span className="badge">Notes folder</span>}</h4><p>{m.when || 'No meeting time yet'}{m.where ? ` · ${m.where}` : ''}</p></div>
+        <div className="acts">
+          <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button><button onClick={() => move(i, 1)} disabled={i === live.length - 1} aria-label="Move down">↓</button>
+          <a href={`${BASE}/ministry/?m=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">View</a>
+          <button onClick={() => setF({ ...newMin(), ...m })}>Edit</button>
+          <button onClick={() => run(() => admin.setStatus('ministries', m.id, 'archived'), 'Hidden from the site. Find it in the Archive tab.')}>Hide</button>
+          <button className="d" onClick={() => run(() => admin.setStatus('ministries', m.id, 'trashed'), `Moved to Trash for ${TRASH_DAYS} days.`)}>Delete</button>
+        </div></div>)}
+    </div>
+  </>;
+}
+
+/* ---------------- PDFs: sermon notes and Bible study notes ---------------- */
+function DocsAdmin({ db, run }) {
+  const folders = [['sermons', 'Sermons page'], ...(db.ministries || []).filter((m) => m.status === 'live' && m.docs).map((m) => [m.id, m.name])];
+  const fname = Object.fromEntries(folders);
+  const pastor = db.texts?.['site.pastor'] ? `${db.texts['site.pastorTitle'] || DEF['site.pastorTitle']} ${db.texts['site.pastor']}` : `${DEF['site.pastorTitle']} ${DEF['site.pastor']}`;
+  const blankD = () => ({ title: '', folder: 'sermons', date: today(), scripture: '', by: pastor, note: '' });
+  const [f, setF] = useState(blankD); const [file, setFile] = useState(null); const [busy, setBusy] = useState(''); const [edit, setEdit] = useState(null); const [show, setShow] = useState('');
+  const live = (db.docs || []).filter((d) => d.status === 'live' && (!show || d.folder === show)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const add = async (e) => {
+    e.preventDefault(); if (!file) return alert('Choose a PDF first.');
+    try {
+      setBusy('Uploading… 0%');
+      const up = await admin.uploadPdf(file, (x) => setBusy(`Uploading… ${Math.round(x * 100)}%`));
+      await run(() => admin.save('docs', { ...f, title: f.title || file.name.replace(/\.pdf$/i, ''), src: up.url, size: up.size, status: 'live' }), `Added to ${fname[f.folder]}.`);
+      setF({ ...blankD(), folder: f.folder }); setFile(null);
+    } catch (x) { alert(x.message); }
+    setBusy('');
+  };
+  const fields = (x, set) => <>
+    <label>Title *<input value={x.title} onChange={(e) => set({ ...x, title: e.target.value })} placeholder="e.g. Noah Against the Odds" /></label>
+    <label>Put it in<select value={x.folder} onChange={(e) => set({ ...x, folder: e.target.value })}>{folders.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+    <label>Date<input type="date" value={x.date} onChange={(e) => set({ ...x, date: e.target.value })} /></label>
+    <label>Bible passage<input value={x.scripture} onChange={(e) => set({ ...x, scripture: e.target.value })} placeholder="e.g. Genesis 6:9–14" /></label>
+    <label>Preached / led by<input value={x.by} onChange={(e) => set({ ...x, by: e.target.value })} /></label>
+    <label>Short note (optional)<input value={x.note} onChange={(e) => set({ ...x, note: e.target.value })} maxLength={400} /></label>
+  </>;
+  return <>
+    <div className="note">PDFs in <b>Sermons page</b> show on the Sermons page. PDFs for a Bible study show on that study’s own page. Visitors can <b>read</b> them in the browser or <b>download</b> them. To add another folder, open <b>Ministries</b> and tick “Has a notes folder”.</div>
+    <form className="aform" onSubmit={add}><h3>Upload a PDF</h3>
+      <div className="fgrid">{fields(f, setF)}</div>
+      <div className="row" style={{ marginTop: 16, alignItems: 'center' }}>
+        <label className="btn ghost" style={{ cursor: 'pointer', display: 'inline-flex', width: 'auto' }}>{file ? '📄 ' + file.name : 'Choose PDF'}
+          <input type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const x = e.target.files[0]; if (x) { setFile(x); if (!f.title) setF({ ...f, title: x.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim() }); } e.target.value = ''; }} /></label>
+        <button className="btn ink" disabled={!!busy || !file}>{busy || 'Upload'}</button>
+      </div>
+    </form>
+    {edit && <form className="aform" onSubmit={async (e) => { e.preventDefault(); await run(() => admin.save('docs', edit), 'Saved.'); setEdit(null); }}>
+      <h3>Edit PDF details</h3><div className="fgrid">{fields(edit, setEdit)}</div>
+      <div className="row" style={{ marginTop: 14 }}><button className="btn ink">Save</button><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div>
+    </form>}
+    <div className="atabs" style={{ paddingTop: 12 }}><button aria-selected={!show} onClick={() => setShow('')}>All</button>{folders.map(([k, t]) => <button key={k} aria-selected={show === k} onClick={() => setShow(k)}>{t}</button>)}</div>
+    <div className="alist">
+      {live.length === 0 && <p className="mute">No PDFs here yet.</p>}
+      {live.map((d) => <div key={d.id} className="aitem"><div className="pdfi">PDF</div>
+        <div><h4>{d.title}<span className="badge">{fname[d.folder] || 'Folder hidden'}</span></h4><p>{[d.date, d.scripture, d.by].filter(Boolean).join(' · ')}</p></div>
+        <div className="acts"><a href={asset(d.src)} target="_blank" rel="noopener">Open</a><button onClick={() => setEdit({ ...blankD(), ...d })}>Edit</button>
+          <button onClick={() => run(() => admin.setStatus('docs', d.id, 'archived'), 'Archived.')}>Archive</button>
+          <button className="d" onClick={() => run(() => admin.setStatus('docs', d.id, 'trashed'), `Moved to Trash for ${TRASH_DAYS} days.`)}>Delete</button></div></div>)}
     </div>
   </>;
 }

@@ -14,4 +14,6 @@ return [
   'max_upload_mb' => 8,
   // Videos: cPanel's PHP limits (upload_max_filesize, post_max_size) must be at least this big too
   'max_video_mb' => 300,
+  // Sermon and Bible study notes (PDF)
+  'max_pdf_mb' => 30,
 ];

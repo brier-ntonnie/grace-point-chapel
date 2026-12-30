@@ -3,7 +3,7 @@
 declare(strict_types=1);
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 ini_set('display_errors', '0');
-const KINDS = ['events', 'photos', 'slides', 'videos', 'clips'];
+const KINDS = ['events', 'photos', 'slides', 'videos', 'clips', 'ministries', 'docs'];
 $CFG = require __DIR__ . '/config.php';
 define('DATA', rtrim($CFG['data_dir'], '/'));
 define('TRASH_MS', (int)$CFG['trash_days'] * 86400000);
@@ -45,7 +45,20 @@ function seed(): array {
       ['id' => 'c2', 'title' => 'The Mark of Cain', 'sub' => 'Sermon highlight · Genesis 4', 'src' => '/media/mark-of-cain.mp4', 'poster' => '/media/mark-of-cain.jpg', 'duration' => 193, 'wide' => false, 'download' => true, 'status' => 'live'],
       ['id' => 'c3', 'title' => 'The Fall of Man', 'sub' => 'Sermon highlight · Genesis 3', 'src' => '/media/fall-of-man.mp4', 'poster' => '/media/fall-of-man.jpg', 'duration' => 149, 'wide' => false, 'download' => true, 'status' => 'live'],
     ],
-    'events' => [], 'videos' => [], 'texts' => new stdClass(),
+    'ministries' => [
+      ['id' => 'worship', 'name' => 'Worship and music', 'kind' => 'ministry', 'image' => '/img/worship-black-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 0, 'status' => 'live'],
+      ['id' => 'prayer', 'name' => 'Prayer', 'kind' => 'ministry', 'image' => '/img/bible-hands-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 1, 'status' => 'live'],
+      ['id' => 'children', 'name' => 'Children', 'kind' => 'ministry', 'image' => '/img/family-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 2, 'status' => 'live'],
+      ['id' => 'youth', 'name' => 'Youth', 'kind' => 'ministry', 'image' => '/img/friends-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 3, 'status' => 'live'],
+      ['id' => 'men', 'name' => 'Men', 'kind' => 'ministry', 'image' => '/img/hands-crowd-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 4, 'status' => 'live'],
+      ['id' => 'women', 'name' => 'Women', 'kind' => 'ministry', 'image' => '/img/women-laugh-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 5, 'status' => 'live'],
+      ['id' => 'media', 'name' => 'Media', 'kind' => 'ministry', 'image' => '/img/hero-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 6, 'status' => 'live'],
+      ['id' => 'hospitality', 'name' => 'Hospitality and welcome', 'kind' => 'ministry', 'image' => '/img/morning-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 7, 'status' => 'live'],
+      ['id' => 'wednesday-bible-study', 'name' => 'Wednesday Bible Study', 'kind' => 'study', 'image' => '/img/bible-1280.webp', 'when' => 'Every Wednesday', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => true, 'order' => 8, 'status' => 'live'],
+      ['id' => 'friday-bible-study', 'name' => 'Friday Bible Study', 'kind' => 'study', 'image' => '/img/bible-hands-1280.webp', 'when' => 'Every Friday', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => true, 'order' => 9, 'status' => 'live'],
+      ['id' => 'home-fellowship', 'name' => 'Home Fellowship', 'kind' => 'fellowship', 'image' => '/img/family-1280.webp', 'when' => '', 'where' => '', 'leader' => '', 'short' => '', 'about' => '', 'docs' => false, 'order' => 10, 'status' => 'live'],
+    ],
+    'docs' => [], 'events' => [], 'videos' => [], 'texts' => new stdClass(),
   ];
 }
 
@@ -58,6 +71,7 @@ function with_db(?callable $fn = null, bool $write = false): array {
   $raw = stream_get_contents($fh);
   $db = $raw ? json_decode($raw, true) : null;
   if (!is_array($db)) { $db = seed(); $write = true; }
+  foreach (seed() as $k => $v) if (!array_key_exists($k, $db)) { $db[$k] = $v; $write = true; }
   $changed = apply_rules($db);
   if ($fn) { $r = $fn($db); if ($r === false) $write = false; }
   if ($write || $changed) {
@@ -127,9 +141,14 @@ function public_view(array $db): array {
   usort($ev, fn($a, $b) => strcmp($a['date'] ?? '', $b['date'] ?? ''));
   $up = array_values(array_filter($ev, fn($e) => end_of($e) >= $now));
   $past = array_reverse(array_values(array_filter($ev, fn($e) => end_of($e) < $now && ($e['onExpire'] ?? 'past') !== 'delete')));
+  $mins = $live($db['ministries'] ?? seed()['ministries']);
+  usort($mins, fn($a, $b) => ((int)($a['order'] ?? 0)) <=> ((int)($b['order'] ?? 0)));
+  $docs = $live($db['docs'] ?? []);
+  usort($docs, fn($a, $b) => strcmp($b['date'] ?? '', $a['date'] ?? ''));
   $hidden = array_values(array_map(fn($v) => $v['youtubeId'], array_filter($db['videos'] ?? [], fn($v) => ($v['status'] ?? '') !== 'live')));
   return ['ok' => true, 'upcoming' => $up, 'past' => $past, 'photos' => $live($db['photos']), 'slides' => $live($db['slides']),
-    'videos' => $live($db['videos']), 'clips' => $live($db['clips'] ?? []), 'hiddenVideos' => $hidden, 'settings' => $db['settings'] ?? new stdClass(), 'texts' => (object)($db['texts'] ?? [])];
+    'videos' => $live($db['videos']), 'clips' => $live($db['clips'] ?? []),
+    'ministries' => $mins, 'docs' => $docs, 'hiddenVideos' => $hidden, 'settings' => $db['settings'] ?? new stdClass(), 'texts' => (object)($db['texts'] ?? [])];
 }
 
 /* ---------- auth ---------- */

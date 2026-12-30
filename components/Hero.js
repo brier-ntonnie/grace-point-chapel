@@ -57,7 +57,7 @@ export default function Hero() {
         </div>
         <div className="tiles">
           <Link className="tile solid" href="/visit/"><Ico.pin /><b>Visit</b><small>{v('site.day')} {v('site.time').split(/\s*[–-]\s*/)[0]}</small></Link>
-          <Link className="tile" href="/gallery/"><Ico.play /><b>Watch</b><small>Sermons</small></Link>
+          <Link className="tile" href="/sermons/"><Ico.play /><b>Watch</b><small>Sermons</small></Link>
           <Link className="tile" href="/give/"><Ico.give /><b>Give</b><small>Offering</small></Link>
           <Link className="tile" href="/visit/#prayer"><Ico.pray /><b>Pray</b><small>Request</small></Link>
         </div>
