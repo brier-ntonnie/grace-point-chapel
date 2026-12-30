@@ -21,23 +21,19 @@ export default function About() {
         </div>
       </div></section>
 
-      <section className="sec dark" id="mission"><div className="bokeh" /><div className="wrap" style={{ position: 'relative', maxWidth: 900, textAlign: 'center' }}>
-        <T className="kick" id="about.misK" />
-        <T as="h2" id="about.misT" style={{ margin: '14px 0 10px' }} />
-        <blockquote className="scripture" style={{ textAlign: 'left', maxWidth: 720, margin: '28px auto 0' }}><T id="about.misV" /><T as="cite" id="about.misR" /></blockquote>
+      <section className="sec dark" id="mission"><div className="bokeh" /><div className="wrap vm" style={{ position: 'relative' }}>
+        <div className="rv"><T className="kick" id="about.visK" /><T as="blockquote" className="vmq" id="about.vis" /></div>
+        <div className="rv"><T className="kick" id="about.misK" /><T as="blockquote" className="vmq" id="about.mis" /><T as="p" className="vmr" id="about.misR" /></div>
       </div></section>
 
       <section className="sec" id="beliefs"><div className="wrap">
-        <div className="head c rv"><T className="kick" id="about.belK" /><T as="h2" id="about.belT" /><P id="about.belP" /></div>
-        <div className="grid g3">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="card sola rv"><div className="n">{String(i + 1).padStart(2, '0')}</div><T as="h3" id={`about.s${i}n`} /><T as="em" id={`about.s${i}t`} /><T as="p" id={`about.s${i}p`} /><T as="cite" id={`about.s${i}r`} /></div>
+        <div className="head c rv"><T className="kick" id="about.belK" /><T as="h2" id="about.belT" /></div>
+        <ol className="values">
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+            <li key={i} className="rv"><span className="n">{String(i + 1).padStart(2, '0')}</span><div><T as="h3" id={`about.c${i}n`} /><T as="p" id={`about.c${i}p`} /><T as="cite" id={`about.c${i}r`} /></div></li>
           ))}
-          <div className="card sola rv" style={{ background: 'var(--ink)', borderColor: 'transparent', color: 'var(--soft)' }}>
-            <h3 style={{ color: '#fff' }}>Questions about faith?</h3><p style={{ color: 'var(--soft2)', margin: '8px 0 16px' }}>We would love to talk with you after the service or by message.</p>
-            <Link className="btn gold" href="/visit/">Get in touch</Link>
-          </div>
-        </div>
+        </ol>
+        <div style={{ textAlign: 'center', marginTop: 34 }}><Link className="btn ink" href="/visit/">Questions? Get in touch</Link></div>
       </div></section>
 
       <section className="sec alt" id="leadership"><div className="wrap split">

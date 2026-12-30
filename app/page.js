@@ -16,7 +16,7 @@ export default function Home() {
           <T className="kick" id="home.storyK" />
           <T as="h2" id="home.storyT" style={{ margin: '12px 0 18px' }} />
           <P className="lead" id="home.storyL" />
-          <div className="row" style={{ marginTop: 22 }}><Link className="btn ink" href="/about/">About us</Link><Link className="btn ghost" href="/about/#beliefs">What we believe</Link></div>
+          <div className="row" style={{ marginTop: 22 }}><Link className="btn ink" href="/about/">About us</Link><Link className="btn ghost" href="/about/#beliefs">Vision & values</Link></div>
         </div>
         <div className="pastor rv m-hide">
           <div className="frame"><Pic id="img.pastor" sizes="(max-width:860px) 92vw, 540px" loading="lazy" /></div>
