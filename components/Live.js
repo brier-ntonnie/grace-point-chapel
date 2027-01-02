@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { SITE, asset, BASE } from '@/lib/site';
 import { getPublic, getVideos } from '@/lib/store';
 import { Ico } from './Icons';
-import { useTexts } from './Edit';
+import { useTexts, T } from './Edit';
 
 /* ---------------- next service countdown (London time) ---------------- */
 function nextService(now = new Date()) {
@@ -30,9 +30,9 @@ export function ServiceStrip() {
   }
   return (
     <div className="strip"><div className="wrap">
-      <span><b>{s?.live ? 'We are worshipping now.' : 'Next service:'}</b> {s?.live ? <a href={v('site.youtube')} target="_blank" rel="noopener">Watch on YouTube</a> : <>{v('site.day')} · {v('site.time')}</>}</span>
+      <span><b>{s?.live ? v('live.now') : v('live.next')}</b> {s?.live ? <a href={v('site.youtube')} target="_blank" rel="noopener">{v('live.watch')}</a> : <>{v('site.day')} · {v('site.time')}</>}</span>
       {cd}
-      <Link href="/visit/">Get directions →</Link>
+      <Link href="/visit/">{v('live.dirs')}</Link>
     </div></div>
   );
 }
@@ -47,7 +47,7 @@ export function EventCard({ e, past }) {
       <div className="im">
         <img src={asset(e.image || '/img/bible-640.webp')} alt="" loading="lazy" decoding="async" />
         {d && <div className="date"><b>{d.getDate()}</b><small>{MON[d.getMonth()]}</small></div>}
-        {e.tag ? <span className="pill">{e.tag}</span> : past ? <span className="pill">Past</span> : null}
+        {e.tag ? <span className="pill">{e.tag}</span> : past ? <span className="pill"><T id="ev.pastTag" /></span> : null}
       </div>
       <div className="bd">
         <h3>{e.title}</h3>
@@ -70,11 +70,11 @@ export function Events({ limit, showPast = false, withSunday = true }) {
     <>
       <div className="grid g3">
         {list.map((e) => <EventCard key={e.id} e={e} />)}
-        {d && up.length === 0 && <div className="empty evempty"><Ico.cal /><p>{v('ev.empty')}</p><a className="g" href={v('site.youtube')} target="_blank" rel="noopener">Follow us on YouTube →</a></div>}
+        {d && up.length === 0 && <div className="empty evempty"><Ico.cal /><p>{v('ev.empty')}</p><a className="g" href={v('site.youtube')} target="_blank" rel="noopener">{v('ev.follow')}</a></div>}
       </div>
       {showPast && d && d.past.length > 0 && (
         <div style={{ marginTop: 'clamp(40px,6vw,70px)' }}>
-          <div className="head"><span className="kick">Archive</span><h2>Past events</h2></div>
+          <div className="head"><span className="kick">{v('ev.pastK')}</span><h2>{v('ev.pastT')}</h2></div>
           <div className="grid g3">{d.past.map((e) => <EventCard key={e.id} e={e} past />)}</div>
         </div>
       )}
@@ -171,7 +171,7 @@ export function Photos({ home, mosaic }) {
   useEffect(() => { const k = (e) => e.key === 'Escape' && setLb(null); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   if (!d) return null;
   const list = d.photos.filter((p) => !home || p.home).slice(0, mosaic ? 5 : 999);
-  if (!list.length) return <p className="empty">Photos will appear here soon.</p>;
+  if (!list.length) return <p className="empty">{v('gal.noPhotos')}</p>;
   const box = lb && <div className="lightbox" onClick={() => setLb(null)} role="dialog" aria-modal="true"><img src={asset(lb.src)} alt={lb.caption || ''} />{lb.caption && <p>{lb.caption}</p>}</div>;
   if (mosaic) return <><div className="mosaic">{list.map((p) => <a key={p.id} href="#" onClick={(e) => { e.preventDefault(); setLb(p); }}><img src={asset(p.src)} alt={p.caption || ''} loading="lazy" decoding="async" />{p.caption && <span>{p.caption}</span>}</a>)}</div>{box}</>;
   return <><div className="pgrid">{list.map((p) => <figure key={p.id} onClick={() => setLb(p)}><img src={asset(p.src)} alt={p.caption || ''} loading="lazy" decoding="async" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>{box}</>;

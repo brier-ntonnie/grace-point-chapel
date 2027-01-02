@@ -601,12 +601,12 @@ main>section.band:first-child{padding-top:150px}
 .btn.sm span{opacity:.7;font-weight:500;margin-left:2px}
 @media (max-width:640px){.flist li{grid-template-columns:34px minmax(0,1fr);padding:14px 16px;gap:12px}.fico svg{width:30px;height:38px}.fact{grid-column:2}.fhead{padding:16px}.ftools{margin-left:0;width:100%}.ftools input{flex:1}}
 /* admin additions */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:6px}
-.tiles button{text-align:left;background:#fff;border:1px solid #e3d9c6;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,transform .2s}
-.tiles button:hover{border-color:var(--gold);transform:translateY(-2px)}
-.tiles b{font-family:var(--font-cg);font-size:1.25rem}
-.tiles span{font-size:.84rem;color:var(--mute);line-height:1.45}
-.tiles em{font-style:normal;font-size:.74rem;font-weight:700;color:var(--gold3);margin-top:4px}
+.atiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:6px}
+.atiles button{text-align:left;background:#fff;border:1px solid #e3d9c6;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,transform .2s}
+.atiles button:hover{border-color:var(--gold);transform:translateY(-2px)}
+.atiles b{font-family:var(--font-cg);font-size:1.25rem}
+.atiles span{font-size:.84rem;color:var(--mute);line-height:1.45}
+.atiles em{font-style:normal;font-size:.74rem;font-weight:700;color:var(--gold3);margin-top:4px}
 .asearch{width:100%;height:46px;border:1px solid #dacfb9;border-radius:999px;padding:0 20px;background:#fff;margin:4px 0 6px;font-size:.92rem}
 .pdfi{width:96px;height:64px;border-radius:10px;background:#fbeceb;color:#b3261e;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.1em;font-size:.9rem}
 .acts a{display:inline-flex;align-items:center}
@@ -617,3 +617,77 @@ main>section.band:first-child{padding-top:150px}
 .doclist .n{font-family:var(--font-cg);font-size:1.9rem;letter-spacing:0;color:var(--gold3);line-height:1;padding-top:2px}
 .doctext .doclist p{margin:0}
 @media (max-width:640px){.doclist li{grid-template-columns:40px minmax(0,1fr)}.doclist .n{font-size:1.5rem}}
+
+/* ================= final polish: calmer type and spacing on phones and tablets ================= */
+.subnav{position:relative;top:auto}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold3)}
+.dark .btn.ghost,.sec.dark .btn.ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+.more a:hover h3,.mcard:hover h3{color:var(--gold3)}
+@media (hover:none){.btn:hover,.tile:hover,.more a:hover,.mcard:hover{transform:none}}
+@media (max-width:1080px){
+  .top{display:none}
+  .drawer{inset:68px 0 0}
+  .phead{padding-top:calc(68px + clamp(36px,7vw,80px))}
+}
+@media (max-width:640px){
+  :root{--fs-body:.9rem;--fs-h2:1.6rem;--fs-h3:1.04rem;--fs-small:.68rem;--fs-hero:2.5rem;--pad:18px}
+  body{line-height:1.6}
+  .sec{padding:42px 0}.sec.tight{padding:34px 0}
+  .head{margin-bottom:22px}.head h2{margin:8px 0 8px}
+  .kick{letter-spacing:.2em;gap:8px}.kick:before{width:18px}
+  .lead{font-size:.98rem;line-height:1.6}
+  .btn{min-height:42px;padding:0 18px;font-size:.8rem}
+  .row{gap:10px}
+  /* page tops */
+  .phead{padding-bottom:32px}
+  .phead h1{font-size:2.05rem;margin:10px 0 8px}
+  .phead p{font-size:.9rem;line-height:1.5}
+  .crumb{font-size:.62rem}
+  /* home hero: four compact tiles in a 2 x 2 grid */
+  .hero .wrap{padding-top:clamp(130px,30vh,220px);padding-bottom:26px}
+  .hero h1 small{font-size:1rem}
+  .hgrid{gap:22px}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:12px 12px 11px;gap:3px;border-radius:12px}
+  .tile svg{width:20px;height:20px}
+  .tile b{font-size:1.12rem}
+  .tile small{font-size:.58rem;letter-spacing:.12em}
+  .tile:after{right:11px;top:10px;font-size:.8rem}
+  /* service strip */
+  .strip .wrap{gap:8px 14px}
+  /* pastor photo: smaller frame */
+  .pastor{max-width:300px;margin:0 auto}
+  /* lists of beliefs */
+  .faith li{padding:22px 0}
+  .faith h2{font-size:1.35rem;margin:6px 0 8px}
+  .faith p{font-size:.9rem;line-height:1.65}
+  .faith .sc{font-size:.98rem;margin-top:10px}
+  .doclist li{padding:18px 0}
+  .doctext h2{font-size:1.45rem}
+  .values h3{font-size:1.02rem}.values p{font-size:.86rem}
+  .vmq{font-size:1.15rem!important;line-height:1.45}
+  .more a{padding:16px 14px 36px}.more h3{font-size:1.02rem}.more p{font-size:.8rem}
+  /* forms */
+  .fcard{padding:20px 16px}
+  .fcard textarea{min-height:96px}
+  /* footer: shorter */
+  .foot{padding:36px 0 18px;font-size:.78rem}
+  .foot .fb img{width:48px;height:48px;margin-bottom:10px}
+  .foot .fb b{font-size:1.3rem}
+  .foot .fb p{display:none}
+  .fgrid4{gap:20px 14px}
+  .foot h4{margin-bottom:10px;font-size:.64rem}
+  .foot .times{grid-column:1/-1}
+  .fbot{margin-top:22px;padding-top:14px}
+  .wa{width:50px;height:50px;right:14px;bottom:14px}
+}
+@media (min-width:641px) and (max-width:1080px){
+  :root{--fs-body:.95rem;--fs-h2:2.2rem}
+  .sec{padding:64px 0}
+}
+@media (max-width:640px){
+  .drawer a,.dacc>button{font-size:1.32rem;padding:11px 2px}
+  .drawer .dsub a{font-size:.9rem;padding:8px 4px 8px 14px}
+  .drawer .meta{font-size:.8rem}
+}
+.adm .aform label input:not([type=checkbox]):not([type=file]){height:42px;min-height:0;padding:0 14px}.adm .aform textarea{padding:10px 14px}

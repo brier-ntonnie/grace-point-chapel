@@ -5,7 +5,7 @@ import { useTexts, rich } from '@/components/Edit';
 export default function Body() {
   const v = useTexts();
   const body = String(v('doc.body') || '').trim();
-  if (!body) return <div className="docempty rv"><p>{rich(v('doc.empty'))}</p><Link className="btn ink" href="/about/faith/">Read the Statement of faith</Link></div>;
+  if (!body) return <div className="docempty rv"><p>{rich(v('doc.empty'))}</p><Link className="btn ink" href="/about/faith/">{v('doc.btn')}</Link></div>;
   const out = []; let list = [];
   const flush = () => { if (list.length) { out.push(<ol key={'l' + out.length} className="faith doclist">{list}</ol>); list = []; } };
   body.split(/\n\s*\n/).forEach((raw, i) => {

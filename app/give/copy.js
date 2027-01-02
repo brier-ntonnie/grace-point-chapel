@@ -11,10 +11,10 @@ export default function Bank() {
   return (
     <div className="bank rv"><div className="bokeh" />
       <div style={{ position: 'relative' }}>
-        <span className="kick">Bank transfer</span>
-        <h3 style={{ marginTop: 10 }}>Church bank account</h3>
-        <dl><Row label="Account name" value={v('bank.name')} /><Row label="Sort code" value={v('bank.sort')} strip /><Row label="Account number" value={v('bank.account')} strip /></dl>
-        <p style={{ fontSize: '.8rem', color: 'var(--soft2)', marginTop: 16 }}>Tap Copy to paste the details straight into your banking app.</p>
+        <span className="kick">{v('give.bankK')}</span>
+        <h3 style={{ marginTop: 10 }}>{v('give.bankT')}</h3>
+        <dl><Row label={v('give.l1')} value={v('bank.name')} /><Row label={v('give.l2')} value={v('bank.sort')} strip /><Row label={v('give.l3')} value={v('bank.account')} strip /></dl>
+        <p style={{ fontSize: '.8rem', color: 'var(--soft2)', marginTop: 16 }}>{v('give.tip')}</p>
       </div>
     </div>
   );

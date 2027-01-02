@@ -9,12 +9,12 @@ export default function Sermons() {
     <PageHead crumb="Sermons" t="ser.title" s="ser.sub" img="img.serHead" />
     <section className="sec" id="notes"><div className="wrap">
       <div className="head rv"><T className="kick" id="ser.notesK" /><T as="h2" id="ser.notesT" /></div>
-      <Docs folder="sermons" title="Sermon notes" empty="ser.notesE" />
+      <Docs folder="sermons" title={<T id="ser.folder" />} empty="ser.notesE" />
     </div></section>
     <section className="sec dark" id="watch"><div className="wrap">
       <div className="head rv"><T className="kick" id="ser.watchK" /><T as="h2" id="ser.watchT" /></div>
       <Videos dark />
-      <div style={{ marginTop: 30 }}><Link className="btn line" href="/gallery/">Sermon highlights & short videos →</Link></div>
+      <div style={{ marginTop: 30 }}><Link className="btn line" href="/gallery/"><T id="ser.hl" /></Link></div>
     </div></section>
   </>);
 }

@@ -22,21 +22,21 @@ export default function Footer() {
           <p>{v('foot.motto')}</p>
           <div className="soc"><Socials /><a href={`mailto:${v('site.email')}`} aria-label="Email"><Ico.mail /></a></div>
         </div>
-        <div><h4>Explore</h4><ul>
-          <li><Link href="/about/">Our story</Link></li><li><Link href="/about/faith/">Statement of faith</Link></li>
-          <li><Link href="/ministries/">Ministries</Link></li><li><Link href="/sermons/">Sermons</Link></li>
+        <div><h4>{v('foot.h1')}</h4><ul>
+          <li><Link href="/about/">{v('nav.story')}</Link></li><li><Link href="/about/faith/">{v('nav.faith')}</Link></li>
+          <li><Link href="/ministries/">{v('nav.min')}</Link></li><li><Link href="/sermons/">{v('nav.ser')}</Link></li>
         </ul></div>
-        <div><h4>Connect</h4><ul>
-          <li><Link href="/events/">Events</Link></li><li><Link href="/visit/">Plan a visit</Link></li>
-          <li><Link href="/visit/#prayer">Prayer request</Link></li><li><Link href="/give/">Give</Link></li>
+        <div><h4>{v('foot.h2')}</h4><ul>
+          <li><Link href="/events/">{v('nav.ev')}</Link></li><li><Link href="/visit/">{v('foot.l5')}</Link></li>
+          <li><Link href="/visit/#prayer">{v('foot.l6')}</Link></li><li><Link href="/give/">{v('nav.give')}</Link></li>
         </ul></div>
-        <div className="times"><h4>Sunday service</h4>
+        <div className="times"><h4>{v('foot.h3')}</h4>
           <p><b>Every {v('site.day')}</b><br />{v('site.time')}</p>
           <p style={{ marginTop: 10 }}><a href={maps(v)} target="_blank" rel="noopener">{v('site.venue')}<br />{v('site.street')}, {v('site.postcode')}</a></p>
           <p style={{ marginTop: 10 }}><a href={`tel:${v('site.phone').replace(/\s/g, '')}`}>{v('site.phone')}</a><br /><a href={`mailto:${v('site.email')}`}>{v('site.email')}</a></p>
         </div>
       </div>
-      <div className="fbot"><span>© {new Date().getFullYear()} Grace Point Chapel, London</span></div>
+      <div className="fbot"><span>© {new Date().getFullYear()} {v('foot.copy')}</span></div>
     </div></footer>
     </>
   );

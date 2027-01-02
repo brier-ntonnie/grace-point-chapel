@@ -7,7 +7,7 @@ import { useTexts } from './Edit';
 import { Socials } from './Social';
 import { useMinistries, minHref, isStudy } from './Data';
 
-export const ABOUT = [['/about/', 'Our story'], ['/about/vision/', 'Vision & mission'], ['/about/faith/', 'Statement of faith'], ['/about/doctrines/', 'Doctrines & beliefs'], ['/about/leadership/', 'Leadership']];
+export const ABOUT_IDS = [['/about/', 'nav.story'], ['/about/vision/', 'nav.vm'], ['/about/faith/', 'nav.faith'], ['/about/doctrines/', 'nav.doc'], ['/about/leadership/', 'nav.lead']];
 
 // The header floats over the top picture of every page (so pictures are never cut by a bar),
 // turns solid once you scroll, and slides away while scrolling down so phones get the full screen.
@@ -37,9 +37,10 @@ export default function Header() {
   if (path.startsWith('/admin')) return null;
 
   const studies = mins.filter(isStudy), others = mins.filter((m) => !isStudy(m));
-  const MIN = [['/ministries/', 'All ministries'], ...studies.map((m) => [minHref(m), m.name, 'Bible study & fellowship']), ...others.map((m) => [minHref(m), m.name, 'Ministries'])];
-  const L = [['/', 'Home'], ['/about/', 'About', ABOUT], ['/ministries/', 'Ministries', MIN], ['/sermons/', 'Sermons']];
-  const R = [['/events/', 'Events'], ['/gallery/', 'Gallery'], ['/visit/', 'Visit'], ['/give/', 'Give', null, 'cta']];
+  const ABOUT = ABOUT_IDS.map(([h, k]) => [h, v(k)]);
+  const MIN = [['/ministries/', v('nav.allMin')], ...studies.map((m) => [minHref(m), m.name, v('nav.grpStudy')]), ...others.map((m) => [minHref(m), m.name, v('nav.grpMin')])];
+  const L = [['/', v('nav.home')], ['/about/', v('nav.about'), ABOUT], ['/ministries/', v('nav.min'), MIN], ['/sermons/', v('nav.ser')]];
+  const R = [['/events/', v('nav.ev')], ['/gallery/', v('nav.gal')], ['/visit/', v('nav.vis')], ['/give/', v('nav.give'), null, 'cta']];
   const base = (h) => h.split('?')[0];
   const cur = (h) => ((h === '/' ? path === '/' : path.startsWith(base(h)) || (h === '/ministries/' && path.startsWith('/ministry'))) ? 'page' : undefined);
 

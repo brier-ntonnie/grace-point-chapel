@@ -387,7 +387,7 @@ function Start({ db, go }) {
   ];
   return <>
     <div className="note"><b>Welcome.</b> Pick what you want to do. Nothing is ever lost: deleted things wait in the Trash for {TRASH_DAYS} days, and <b>↶ Undo</b> (top right) takes back the last change.</div>
-    <div className="tiles">{T.map(([k, t, p, n]) => <button key={k} onClick={() => go(k)}><b>{t}</b><span>{p}</span>{n && <em>{n}</em>}</button>)}</div>
+    <div className="atiles">{T.map(([k, t, p, n]) => <button key={k} onClick={() => go(k)}><b>{t}</b><span>{p}</span>{n && <em>{n}</em>}</button>)}</div>
   </>;
 }
 

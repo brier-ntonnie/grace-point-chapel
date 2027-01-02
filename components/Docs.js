@@ -23,12 +23,12 @@ export function Docs({ folder, title, empty, dark }) {
         <span className="ftab" aria-hidden="true" />
         <div><b>{title}</b><small>{all ? `${all.length} ${all.length === 1 ? 'file' : 'files'}` : 'Loading…'}</small></div>
         {all && all.length > 5 && <div className="ftools">
-          <input type="search" placeholder="Search title or scripture" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the notes" />
-          {years.length > 1 && <select value={yr} onChange={(e) => setYr(e.target.value)} aria-label="Year"><option value="">All years</option>{years.map((y) => <option key={y}>{y}</option>)}</select>}
+          <input type="search" placeholder={v('docs.search')} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the notes" />
+          {years.length > 1 && <select value={yr} onChange={(e) => setYr(e.target.value)} aria-label="Year"><option value="">{v('docs.all')}</option>{years.map((y) => <option key={y}>{y}</option>)}</select>}
         </div>}
       </div>
       {all && all.length === 0 && <p className="fempty">{v(empty)}</p>}
-      {all && all.length > 0 && list.length === 0 && <p className="fempty">Nothing matches that search.</p>}
+      {all && all.length > 0 && list.length === 0 && <p className="fempty">{v('docs.none')}</p>}
       <ul className="flist">
         {list.map((d) => {
           const href = asset(d.src);
@@ -41,8 +41,8 @@ export function Docs({ folder, title, empty, dark }) {
               {d.note && <p>{d.note}</p>}
             </div>
             <div className="fact">
-              <a className="btn ghost sm" href={href} target="_blank" rel="noopener">Read</a>
-              <a className="btn ink sm" href={href} download={file}><Dl />Download{d.size ? <span>{kb(d.size)}</span> : null}</a>
+              <a className="btn ghost sm" href={href} target="_blank" rel="noopener">{v('docs.read')}</a>
+              <a className="btn ink sm" href={href} download={file}><Dl />{v('docs.dl')}{d.size ? <span>{kb(d.size)}</span> : null}</a>
             </div>
           </li>;
         })}

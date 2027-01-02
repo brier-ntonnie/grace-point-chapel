@@ -11,7 +11,7 @@ import { WaBtn } from './Info';
 function Card({ m, v }) {
   return <Link href={minHref(m)} className="mcard rv">
     <div className="mimg"><img src={asset(m.image || '/img/bible-640.webp')} alt="" loading="lazy" decoding="async" /></div>
-    <div className="mtx"><h3>{m.name}</h3><small>{m.when || v('min.tbc')}</small>{m.short && <p>{m.short}</p>}<i>Learn more →</i></div>
+    <div className="mtx"><h3>{m.name}</h3>{m.when && <small>{m.when}</small>}{m.short && <p>{m.short}</p>}<i>{v('min.more')}</i></div>
   </Link>;
 }
 export function MinistryList() {
@@ -32,7 +32,7 @@ export function MinistryList() {
 function Join() {
   return <section className="sec dark tight"><div className="bokeh" /><div className="wrap" style={{ position: 'relative', textAlign: 'center', maxWidth: 760 }}>
     <T as="h2" id="min.joinT" style={{ marginBottom: 14 }} /><P id="min.joinP" style={{ color: 'var(--soft)' }} />
-    <div className="row" style={{ justifyContent: 'center', marginTop: 22 }}><Link className="btn gold" href="/visit/#prayer">Send us a message</Link><WaBtn className="btn line" label="WhatsApp us" /></div>
+    <div className="row" style={{ justifyContent: 'center', marginTop: 22 }}><Link className="btn gold" href="/visit/#prayer"><T id="min.b1" /></Link><WaBtn className="btn line" label={<T id="min.b2" />} /></div>
   </div></section>;
 }
 
@@ -60,18 +60,18 @@ export function MinistryPage() {
     <section className="sec"><div className="wrap mdet">
       <div className="rv">
         {m.about ? String(m.about).split(/\n\s*\n/).map((p, i) => <p key={i} className={i ? 'mute' : 'lead'} style={i ? { marginTop: 12 } : null}>{rich(p)}</p>)
-          : <p className="lead">{study ? 'Join us as we open the Scriptures together, pray and encourage one another.' : 'More about this ministry will be shared here soon.'}</p>}
-        <div className="row" style={{ marginTop: 24 }}><Link className="btn ink" href="/visit/#prayer">Ask about {study ? 'joining' : 'serving'}</Link><WaBtn label="WhatsApp us" /></div>
+          : <p className="lead">{v(study ? 'min.defStudy' : 'min.defMin')}</p>}
+        <div className="row" style={{ marginTop: 24 }}><Link className="btn ink" href="/visit/#prayer">{v(study ? 'min.askStudy' : 'min.askMin')}</Link><WaBtn label={v('min.b2')} /></div>
       </div>
       <aside className="mfacts rv">
-        <div><span>When</span><b>{m.when || v('min.tbc')}</b></div>
-        <div><span>Where</span><b>{m.where || (study ? 'To be announced' : `${v('site.venue')}, ${v('site.street')}`)}</b></div>
-        {m.leader && <div><span>Led by</span><b>{m.leader}</b></div>}
+        <div><span>{v('min.whenL')}</span><b>{m.when || v('min.tbc')}</b></div>
+        <div><span>{v('min.whereL')}</span><b>{m.where || (study ? v('min.tba') : `${v('site.venue')}, ${v('site.street')}`)}</b></div>
+        {m.leader && <div><span>{v('min.leadL')}</span><b>{m.leader}</b></div>}
       </aside>
     </div></section>
     {m.docs && <section className="sec alt"><div className="wrap"><Docs folder={m.id} title={`${m.name}: ${v('min.notesT')}`} empty="min.notesE" /></div></section>}
     {more.length > 0 && <section className={`sec ${m.docs ? '' : 'alt'} tight`}><div className="wrap">
-      <div className="head rv"><span className="kick">{study ? 'Also meeting' : 'Other ministries'}</span></div>
+      <div className="head rv"><span className="kick">{v(study ? 'min.alsoK' : 'min.otherK')}</span></div>
       <div className="mgrid">{more.map((x) => <Card key={x.id} m={x} v={v} />)}</div>
     </div></section>}
   </>;

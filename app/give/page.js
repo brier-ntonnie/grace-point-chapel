@@ -15,7 +15,7 @@ export default function Give() {
           <P className="lead" id="give.l" />
           <blockquote className="scripture"><T id="give.v" /><T as="cite" id="give.r" /></blockquote>
           <P className="mute" id="give.p" />
-          <div className="row" style={{ marginTop: 18 }}><GiveButton /><WaBtn label="Ask about giving" /></div>
+          <div className="row" style={{ marginTop: 18 }}><GiveButton /><WaBtn label={<T id="give.ask" />} /></div>
         </div>
         <Bank />
       </div></section>

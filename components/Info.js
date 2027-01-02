@@ -11,9 +11,9 @@ export function Info({ what }) {
       <div><Ico.clock /><span><b>Every {v('site.day')}</b>{v('site.time')}</span></div>
       <div><Ico.pin /><span><b>{v('site.venue')}</b>{v('site.street')}, {v('site.area')} {v('site.postcode')}</span></div>
       {what && <div><Ico.music /><span><T as="b" id="vis.whatT" /><T id="vis.whatP" /></span></div>}
-      {what && <div><Ico.play /><span><b>Can’t make it?</b>Watch the sermons on <a className="g" href={v('site.youtube')} target="_blank" rel="noopener">YouTube</a>.</span></div>}
-      <div><Ico.phone /><span><b>Call or WhatsApp</b><a href={`tel:${v('site.phone').replace(/\s/g, '')}`}>{v('site.phone')}</a></span></div>
-      <div><Ico.mail /><span><b>Email</b><a href={`mailto:${v('site.email')}`}>{v('site.email')}</a></span></div>
+      {what && <div><Ico.play /><span><b>{v('info.cantT')}</b>{v('info.cantP')} <a className="g" href={v('site.youtube')} target="_blank" rel="noopener">YouTube</a>.</span></div>}
+      <div><Ico.phone /><span><b>{v('info.callT')}</b><a href={`tel:${v('site.phone').replace(/\s/g, '')}`}>{v('site.phone')}</a></span></div>
+      <div><Ico.mail /><span><b>{v('info.emailT')}</b><a href={`mailto:${v('site.email')}`}>{v('site.email')}</a></span></div>
     </div>
   );
 }

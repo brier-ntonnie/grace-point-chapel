@@ -12,10 +12,10 @@ export default function GalleryTabs() {
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={t === 'videos'} onClick={() => pick('videos')}>Highlights & videos</button>
-          <button role="tab" aria-selected={t === 'photos'} onClick={() => pick('photos')}>Photos</button>
+          <button role="tab" aria-selected={t === 'videos'} onClick={() => pick('videos')}>{v('gal.tab1')}</button>
+          <button role="tab" aria-selected={t === 'photos'} onClick={() => pick('photos')}>{v('gal.tab2')}</button>
         </div>
-        <a className="btn line" href={v('site.youtube') + '?sub_confirmation=1'} target="_blank" rel="noopener" style={{ marginBottom: 28 }}>Subscribe on YouTube</a>
+        <a className="btn line" href={v('site.youtube') + '?sub_confirmation=1'} target="_blank" rel="noopener" style={{ marginBottom: 28 }}>{v('gal.subBtn')}</a>
       </div>
       {t === 'videos' ? <Clips dark /> : <Photos />}
     </>
