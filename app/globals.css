@@ -612,3 +612,8 @@ main>section.band:first-child{padding-top:150px}
 .acts a{display:inline-flex;align-items:center}
 .acts button:disabled{opacity:.35;cursor:default}
 @media (min-width:900px){.adm .atabs{flex-wrap:wrap;overflow:visible}}
+.doclist{margin-top:10px}
+.doclist li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:start}
+.doclist .n{font-family:var(--font-cg);font-size:1.9rem;letter-spacing:0;color:var(--gold3);line-height:1;padding-top:2px}
+.doctext .doclist p{margin:0}
+@media (max-width:640px){.doclist li{grid-template-columns:40px minmax(0,1fr)}.doclist .n{font-size:1.5rem}}
