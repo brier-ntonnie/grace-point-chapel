@@ -691,3 +691,11 @@ main>section.band:first-child{padding-top:150px}
   .drawer .meta{font-size:.8rem}
 }
 .adm .aform label input:not([type=checkbox]):not([type=file]){height:42px;min-height:0;padding:0 14px}.adm .aform textarea{padding:10px 14px}
+.zreq{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.zform{display:grid;gap:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.zform label{display:grid;gap:6px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);font-weight:600}
+.zform input{height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;padding:0 14px;font-size:.95rem;text-transform:none;letter-spacing:0}
+.zform input:focus{outline:none;border-color:var(--gold)}
+.zform small{color:var(--soft);font-size:.76rem}
+.mfacts .btn{justify-self:start}
+@media (max-width:860px){.zreq{grid-template-columns:1fr}.zform{padding:18px}}

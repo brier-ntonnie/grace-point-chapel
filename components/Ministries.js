@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { asset } from '@/lib/site';
 import { T, P, useTexts, rich } from './Edit';
@@ -36,6 +36,25 @@ function Join() {
   </div></section>;
 }
 
+function ZoomRequest({ m }) {
+  const v = useTexts();
+  const [f, setF] = useState({ name: '', email: '' });
+  const send = (e) => {
+    e.preventDefault();
+    const text = `Hello Grace Point Chapel, I would like the Zoom link for the ${m.name}${m.when ? ` (${m.when})` : ''}.\nName: ${f.name.trim()}\nEmail: ${f.email.trim()}`;
+    window.open(`https://wa.me/${v('site.whatsapp')}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  };
+  return <section className="sec dark tight" id="zoom"><div className="bokeh" /><div className="wrap zreq">
+    <div className="rv"><T className="kick" id="min.zK" /><T as="h2" id="min.zT" style={{ margin: '10px 0 12px' }} /><P id="min.zP" style={{ color: 'var(--soft)' }} /></div>
+    <form className="zform rv" onSubmit={send}>
+      <label>{v('min.zName')} *<input required autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+      <label>{v('min.zEmail')} *<input required type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+      <button className="btn gold">{v('min.zBtn')}</button>
+      <small>{v('min.zNote')}</small>
+    </form>
+  </div></section>;
+}
+
 export function MinistryPage() {
   const v = useTexts(); const mins = useMinistries(); const pub = usePub();
   const id = useSearchParams().get('m') || '';
@@ -67,8 +86,10 @@ export function MinistryPage() {
         <div><span>{v('min.whenL')}</span><b>{m.when || v('min.tbc')}</b></div>
         <div><span>{v('min.whereL')}</span><b>{m.where || (study ? v('min.tba') : `${v('site.venue')}, ${v('site.street')}`)}</b></div>
         {m.leader && <div><span>{v('min.leadL')}</span><b>{m.leader}</b></div>}
+        {m.zoom && <a className="btn gold sm" href="#zoom">{v('min.zBtn')}</a>}
       </aside>
     </div></section>
+    {m.zoom && <ZoomRequest m={m} />}
     {m.docs && <section className="sec alt"><div className="wrap"><Docs folder={m.id} title={`${m.name}: ${v('min.notesT')}`} empty="min.notesE" /></div></section>}
     {more.length > 0 && <section className={`sec ${m.docs ? '' : 'alt'} tight`}><div className="wrap">
       <div className="head rv"><span className="kick">{v(study ? 'min.alsoK' : 'min.otherK')}</span></div>

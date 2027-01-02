@@ -55,7 +55,7 @@ function clean_item(string $kind, array $x): array {
     $o += ['name' => clean_str($x['name'] ?? '', 120), 'kind' => in_array($x['kind'] ?? '', ['ministry', 'study', 'fellowship'], true) ? $x['kind'] : 'ministry',
       'when' => clean_str($x['when'] ?? '', 120), 'where' => clean_str($x['where'] ?? '', 160), 'leader' => clean_str($x['leader'] ?? '', 160),
       'short' => clean_str($x['short'] ?? '', 300), 'about' => clean_str($x['about'] ?? '', 6000), 'image' => clean_url($x['image'] ?? ''),
-      'docs' => !empty($x['docs']), 'order' => (int)($x['order'] ?? 0)];
+      'docs' => !empty($x['docs']), 'zoom' => !empty($x['zoom']), 'order' => (int)($x['order'] ?? 0)];
     if ($o['name'] === '') json_out(['error' => 'A ministry needs a name.'], 400);
     if (empty($o['id'])) $o['id'] = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($o['name'])), '-') ?: bin2hex(random_bytes(4));
   } elseif ($kind === 'docs') {

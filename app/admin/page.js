@@ -413,6 +413,7 @@ function MinistriesAdmin({ db, run }) {
         <label>Led by (optional)<input value={f.leader} onChange={(e) => setF({ ...f, leader: e.target.value })} /></label>
         <label>One-line summary (shows on the card)<input value={f.short} onChange={(e) => setF({ ...f, short: e.target.value })} maxLength={300} /></label>
         <label className="full">About (leave a blank line between paragraphs)<textarea rows={6} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></label>
+        <label className="check full"><input type="checkbox" checked={!!f.zoom} onChange={(e) => setF({ ...f, zoom: e.target.checked })} /> Meets on Zoom (show a “Request the Zoom link” form; the link is never shown on the site)</label>
         <label className="check full"><input type="checkbox" checked={!!f.docs} onChange={(e) => setF({ ...f, docs: e.target.checked })} /> Has a notes folder (people can download PDFs on this page)</label>
         <div className="full" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
           <img src={asset(f.image || '/img/bible-640.webp')} alt="" style={{ width: 150, height: 94, objectFit: 'cover', borderRadius: 10 }} />
@@ -423,7 +424,7 @@ function MinistriesAdmin({ db, run }) {
     </form>}
     <div className="alist">
       {live.map((m, i) => <div key={m.id} className="aitem"><Img src={m.image} />
-        <div><h4>{m.name}<span className="badge">{KIND_L[m.kind] || 'Ministry'}</span>{m.docs && <span className="badge">Notes folder</span>}</h4><p>{m.when || 'No meeting time yet'}{m.where ? ` · ${m.where}` : ''}</p></div>
+        <div><h4>{m.name}<span className="badge">{KIND_L[m.kind] || 'Ministry'}</span>{m.docs && <span className="badge">Notes folder</span>}{m.zoom && <span className="badge">Zoom</span>}</h4><p>{m.when || 'No meeting time yet'}{m.where ? ` · ${m.where}` : ''}</p></div>
         <div className="acts">
           <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button><button onClick={() => move(i, 1)} disabled={i === live.length - 1} aria-label="Move down">↓</button>
           <a href={`${BASE}/ministry/?m=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">View</a>
